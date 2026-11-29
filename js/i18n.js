@@ -42,6 +42,8 @@ window.I18N = {
 
   strings: {
     ko: {
+      original: "원문 보기",
+      translated: "번역 보기",
       langTitle: "언어 선택",
       eyebrowSub: "14개 팀의 온라인 부스",
       lead: "창업을 시작하는 아주의 작은 첫걸음. START의 14개 팀이 직접 만든 아이디어와 서비스를 부스마다 포스터, 모니터, 엽서로 만나 보세요.",
@@ -89,6 +91,8 @@ window.I18N = {
     },
 
     en: {
+      original: "Original",
+      translated: "Translation",
       langTitle: "Choose language",
       eyebrowSub: "Online booths of 14 teams",
       lead: "Ajou's small first step into starting a business. Meet the ideas and services 14 START teams built themselves, booth by booth, through posters, monitors and postcards.",
@@ -136,6 +140,8 @@ window.I18N = {
     },
 
     ar: {
+      original: "النص الأصلي",
+      translated: "الترجمة",
       langTitle: "اختر اللغة",
       eyebrowSub: "أجنحة إلكترونية لـ 14 فريقًا",
       lead: "خطوة أولى صغيرة لجامعة آجو نحو ريادة الأعمال. تعرّف على الأفكار والخدمات التي صنعتها فرق START الأربعة عشر بنفسها، في كل جناح عبر الملصقات والشاشات والبطاقات البريدية.",
@@ -183,6 +189,8 @@ window.I18N = {
     },
 
     bn: {
+      original: "মূল লেখা",
+      translated: "অনুবাদ",
       langTitle: "ভাষা বেছে নিন",
       eyebrowSub: "১৪টি দলের অনলাইন বুথ",
       lead: "উদ্যোক্তা হওয়ার পথে আজুর ছোট্ট প্রথম পদক্ষেপ। প্রতিটি বুথে পোস্টার, মনিটর আর পোস্টকার্ডের মাধ্যমে START-এর ১৪টি দলের নিজেদের তৈরি আইডিয়া ও সেবার সঙ্গে পরিচিত হন।",
@@ -230,6 +238,8 @@ window.I18N = {
     },
 
     my: {
+      original: "မူရင်း",
+      translated: "ဘာသာပြန်",
       langTitle: "ဘာသာစကား ရွေးပါ",
       eyebrowSub: "အသင်း ၁၄ သင်း၏ အွန်လိုင်းပြခန်းများ",
       lead: "စီးပွားရေးလုပ်ငန်းစတင်ရာတွင် Ajou ၏ ပထမဆုံး ခြေလှမ်းငယ်။ ပြခန်းတိုင်းတွင် ပိုစတာ၊ မော်နီတာနှင့် ပို့စကတ်များမှတစ်ဆင့် START အသင်း ၁၄ သင်း ကိုယ်တိုင်ဖန်တီးထားသော အိုင်ဒီယာနှင့် ဝန်ဆောင်မှုများကို လေ့လာကြည့်ပါ။",
@@ -277,6 +287,8 @@ window.I18N = {
     },
 
     'zh-Hans': {
+      original: "原文",
+      translated: "译文",
       langTitle: "选择语言",
       eyebrowSub: "14个团队的线上展位",
       lead: "亚洲大学迈向创业的小小第一步。在每个展位通过海报、显示器和明信片，认识START 14个团队亲手打造的创意与服务。",
@@ -324,6 +336,8 @@ window.I18N = {
     },
 
     'zh-Hant': {
+      original: "原文",
+      translated: "譯文",
       langTitle: "選擇語言",
       eyebrowSub: "14個團隊的線上展位",
       lead: "亞洲大學邁向創業的小小第一步。在每個展位透過海報、螢幕和明信片，認識START 14個團隊親手打造的創意與服務。",
@@ -371,6 +385,8 @@ window.I18N = {
     },
 
     nl: {
+      original: "Origineel",
+      translated: "Vertaling",
       langTitle: "Kies een taal",
       eyebrowSub: "Online stands van 14 teams",
       lead: "Ajou's kleine eerste stap naar ondernemerschap. Ontdek per stand via posters, schermen en ansichtkaarten de ideeën en diensten die 14 START-teams zelf hebben gemaakt.",
@@ -418,6 +434,8 @@ window.I18N = {
     },
 
     fil: {
+      original: "Orihinal",
+      translated: "Salin",
       langTitle: "Pumili ng wika",
       eyebrowSub: "Online booth ng 14 na team",
       lead: "Ang maliit na unang hakbang ng Ajou sa pagnenegosyo. Kilalanin ang mga ideya at serbisyong ginawa mismo ng 14 na team ng START sa pamamagitan ng poster, monitor at postcard sa bawat booth.",
@@ -465,6 +483,8 @@ window.I18N = {
     },
 
     fr: {
+      original: "Original",
+      translated: "Traduction",
       langTitle: "Choisir la langue",
       eyebrowSub: "Stands en ligne de 14 équipes",
       lead: "Le petit premier pas d'Ajou vers l'entrepreneuriat. Découvrez, stand par stand, les idées et services créés par les 14 équipes de START à travers affiches, écrans et cartes postales.",
@@ -512,6 +532,8 @@ window.I18N = {
     },
 
     de: {
+      original: "Original",
+      translated: "Übersetzung",
       langTitle: "Sprache wählen",
       eyebrowSub: "Online-Stände von 14 Teams",
       lead: "Ajous kleiner erster Schritt in die Gründerwelt. Entdecken Sie an jedem Stand auf Postern, Monitoren und Postkarten die Ideen und Services, die 14 START-Teams selbst entwickelt haben.",
@@ -559,6 +581,8 @@ window.I18N = {
     },
 
     hi: {
+      original: "मूल पाठ",
+      translated: "अनुवाद",
       langTitle: "भाषा चुनें",
       eyebrowSub: "14 टीमों के ऑनलाइन बूथ",
       lead: "स्टार्टअप की ओर आजू का छोटा-सा पहला कदम। हर बूथ पर पोस्टर, मॉनिटर और पोस्टकार्ड के ज़रिए START की 14 टीमों के खुद बनाए आइडिया और सेवाओं से मिलिए।",
@@ -606,6 +630,8 @@ window.I18N = {
     },
 
     id: {
+      original: "Asli",
+      translated: "Terjemahan",
       langTitle: "Pilih bahasa",
       eyebrowSub: "Booth online 14 tim",
       lead: "Langkah kecil pertama Ajou menuju dunia usaha rintisan. Temui ide dan layanan yang dibuat sendiri oleh 14 tim START lewat poster, monitor, dan kartu pos di setiap booth.",
@@ -653,6 +679,8 @@ window.I18N = {
     },
 
     it: {
+      original: "Originale",
+      translated: "Traduzione",
       langTitle: "Scegli la lingua",
       eyebrowSub: "Stand online di 14 team",
       lead: "Il piccolo primo passo di Ajou verso l'imprenditoria. Scopri, stand dopo stand, le idee e i servizi creati dai 14 team di START attraverso poster, monitor e cartoline.",
@@ -700,6 +728,8 @@ window.I18N = {
     },
 
     ja: {
+      original: "原文",
+      translated: "翻訳",
       langTitle: "言語を選択",
       eyebrowSub: "14チームのオンラインブース",
       lead: "起業へ踏み出す亜洲大学の小さな一歩。START 14チームが自ら作ったアイデアとサービスを、ブースごとにポスター・モニター・ポストカードでご覧ください。",
@@ -747,6 +777,8 @@ window.I18N = {
     },
 
     kk: {
+      original: "Түпнұсқа",
+      translated: "Аударма",
       langTitle: "Тілді таңдаңыз",
       eyebrowSub: "14 команданың онлайн стендтері",
       lead: "Аджудың кәсіпкерлікке жасаған алғашқы шағын қадамы. START-тың 14 командасы өздері жасаған идеялар мен қызметтерді әр стендте постер, монитор және ашықхаттар арқылы тамашалаңыз.",
@@ -794,6 +826,8 @@ window.I18N = {
     },
 
     km: {
+      original: "ដើម",
+      translated: "ការបកប្រែ",
       langTitle: "ជ្រើសរើសភាសា",
       eyebrowSub: "ស្តង់អនឡាញរបស់ក្រុមចំនួន ១៤",
       lead: "ជំហានដំបូងតូចមួយរបស់ Ajou ឆ្ពោះទៅការចាប់ផ្តើមអាជីវកម្ម។ ស្វែងយល់ពីគំនិត និងសេវាកម្មដែលក្រុម START ទាំង ១៤ បានបង្កើតដោយខ្លួនឯង តាមរយៈផ្ទាំងរូបភាព ម៉ូនីទ័រ និងកាតប៉ុស្តាល់ នៅគ្រប់ស្តង់។",
@@ -841,6 +875,8 @@ window.I18N = {
     },
 
     ms: {
+      original: "Asal",
+      translated: "Terjemahan",
       langTitle: "Pilih bahasa",
       eyebrowSub: "Reruai dalam talian 14 pasukan",
       lead: "Langkah kecil pertama Ajou ke arah keusahawanan. Kenali idea dan perkhidmatan yang dibina sendiri oleh 14 pasukan START melalui poster, monitor dan poskad di setiap reruai.",
@@ -888,6 +924,8 @@ window.I18N = {
     },
 
     mn: {
+      original: "Эх хувь",
+      translated: "Орчуулга",
       langTitle: "Хэл сонгох",
       eyebrowSub: "14 багийн онлайн лангуу",
       lead: "Ажү их сургуулийн гарааны бизнес рүү хийсэн анхны жижиг алхам. START-ийн 14 багийн өөрсдөө бүтээсэн санаа, үйлчилгээтэй лангуу бүрт постер, дэлгэц, ил захидлаар танилцаарай.",
@@ -935,6 +973,8 @@ window.I18N = {
     },
 
     ne: {
+      original: "मूल पाठ",
+      translated: "अनुवाद",
       langTitle: "भाषा छान्नुहोस्",
       eyebrowSub: "१४ टिमका अनलाइन बुथ",
       lead: "उद्यमशीलतातर्फ आजूको सानो पहिलो कदम। हरेक बुथमा पोस्टर, मनिटर र पोस्टकार्डमार्फत START का १४ टिमले आफैँ बनाएका विचार र सेवाहरूसँग परिचित हुनुहोस्।",
@@ -982,6 +1022,8 @@ window.I18N = {
     },
 
     fa: {
+      original: "متن اصلی",
+      translated: "ترجمه",
       langTitle: "انتخاب زبان",
       eyebrowSub: "غرفه‌های آنلاین ۱۴ تیم",
       lead: "نخستین گام کوچک آجو به سوی کارآفرینی. با ایده‌ها و خدماتی که ۱۴ تیم START خودشان ساخته‌اند، در هر غرفه از طریق پوستر، نمایشگر و کارت‌پستال آشنا شوید.",
@@ -1029,6 +1071,8 @@ window.I18N = {
     },
 
     pl: {
+      original: "Oryginał",
+      translated: "Tłumaczenie",
       langTitle: "Wybierz język",
       eyebrowSub: "Stoiska online 14 zespołów",
       lead: "Mały pierwszy krok Ajou w stronę przedsiębiorczości. Poznaj na każdym stoisku – dzięki plakatom, monitorom i pocztówkom – pomysły i usługi stworzone samodzielnie przez 14 zespołów START.",
@@ -1076,6 +1120,8 @@ window.I18N = {
     },
 
     pt: {
+      original: "Original",
+      translated: "Tradução",
       langTitle: "Escolha o idioma",
       eyebrowSub: "Estandes on-line de 14 equipes",
       lead: "O pequeno primeiro passo de Ajou rumo ao empreendedorismo. Conheça, estande por estande, as ideias e os serviços criados pelas 14 equipes do START em pôsteres, monitores e cartões-postais.",
@@ -1123,6 +1169,8 @@ window.I18N = {
     },
 
     ru: {
+      original: "Оригинал",
+      translated: "Перевод",
       langTitle: "Выберите язык",
       eyebrowSub: "Онлайн-стенды 14 команд",
       lead: "Маленький первый шаг Аджу в предпринимательство. Познакомьтесь с идеями и сервисами, которые 14 команд START создали сами, — на каждом стенде через постеры, мониторы и открытки.",
@@ -1170,6 +1218,8 @@ window.I18N = {
     },
 
     es: {
+      original: "Original",
+      translated: "Traducción",
       langTitle: "Elige un idioma",
       eyebrowSub: "Stands en línea de 14 equipos",
       lead: "El pequeño primer paso de Ajou hacia el emprendimiento. Descubre en cada stand, a través de pósteres, pantallas y postales, las ideas y servicios que crearon los 14 equipos de START.",
@@ -1217,6 +1267,8 @@ window.I18N = {
     },
 
     th: {
+      original: "ต้นฉบับ",
+      translated: "คำแปล",
       langTitle: "เลือกภาษา",
       eyebrowSub: "บูธออนไลน์ของ 14 ทีม",
       lead: "ก้าวแรกเล็กๆ ของอาจูสู่การเริ่มต้นธุรกิจ พบกับไอเดียและบริการที่ 14 ทีมของ START สร้างขึ้นเอง ผ่านโปสเตอร์ จอภาพ และโปสการ์ดในแต่ละบูธ",
@@ -1264,6 +1316,8 @@ window.I18N = {
     },
 
     tr: {
+      original: "Orijinal",
+      translated: "Çeviri",
       langTitle: "Dil seçin",
       eyebrowSub: "14 takımın çevrimiçi standları",
       lead: "Ajou'nun girişimciliğe attığı küçük ilk adım. START'ın 14 takımının kendi geliştirdiği fikir ve hizmetleri her standda posterler, monitörler ve kartpostallarla keşfedin.",
@@ -1311,6 +1365,8 @@ window.I18N = {
     },
 
     uk: {
+      original: "Оригінал",
+      translated: "Переклад",
       langTitle: "Оберіть мову",
       eyebrowSub: "Онлайн-стенди 14 команд",
       lead: "Маленький перший крок Аджу в підприємництво. Познайомтеся з ідеями та сервісами, які 14 команд START створили самі, — на кожному стенді через постери, монітори й листівки.",
@@ -1358,6 +1414,8 @@ window.I18N = {
     },
 
     ur: {
+      original: "اصل متن",
+      translated: "ترجمہ",
       langTitle: "زبان منتخب کریں",
       eyebrowSub: "14 ٹیموں کے آن لائن بوتھ",
       lead: "کاروبار کے آغاز کی طرف آجو کا چھوٹا سا پہلا قدم۔ ہر بوتھ پر پوسٹر، مانیٹر اور پوسٹ کارڈ کے ذریعے START کی 14 ٹیموں کے خود بنائے ہوئے آئیڈیاز اور خدمات سے ملیے۔",
@@ -1405,6 +1463,8 @@ window.I18N = {
     },
 
     uz: {
+      original: "Asl matn",
+      translated: "Tarjima",
       langTitle: "Tilni tanlang",
       eyebrowSub: "14 jamoaning onlayn stendlari",
       lead: "Ajouning tadbirkorlik sari kichik ilk qadami. START’ning 14 jamoasi o‘zi yaratgan g‘oya va xizmatlar bilan har bir stendda plakat, monitor va otkritkalar orqali tanishing.",
@@ -1452,6 +1512,8 @@ window.I18N = {
     },
 
     vi: {
+      original: "Bản gốc",
+      translated: "Bản dịch",
       langTitle: "Chọn ngôn ngữ",
       eyebrowSub: "Gian hàng trực tuyến của 14 đội",
       lead: "Bước đi nhỏ đầu tiên của Ajou trên hành trình khởi nghiệp. Hãy khám phá ý tưởng và dịch vụ do 14 đội START tự tạo ra qua poster, màn hình và bưu thiếp tại từng gian hàng.",

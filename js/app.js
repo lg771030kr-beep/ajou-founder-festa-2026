@@ -89,6 +89,7 @@
         bannerHTML(team) +
         '<button class="poster-btn" type="button" data-act="poster" data-i="' + i + '"' + tab + '>' +
           '<img src="' + posterSm(team) + '" alt="' + esc(team.posterAlt) + '" width="800" height="1133" loading="lazy" decoding="async">' +
+          '<span class="ovl" data-key="' + team.slug + '" aria-hidden="true"></span>' +
           '<span class="zoom-badge">' + ICON_ZOOM + '</span>' +
         '</button>' +
       '</div>' +
@@ -173,6 +174,7 @@
       b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
     });
     localizeBooths();
+    refreshOverlays();
     posterItems = buildPosterItems();
     singleImages = buildSingleImages();
   }
@@ -451,8 +453,6 @@
     else { location.hash = '#lobby'; }
   });
 
-  applyLang(pickInitialLang());
-  route(true);
 
   /* ---------- dialogs: shared ---------- */
   $$('dialog').forEach(function (dlg) {
@@ -481,16 +481,76 @@
     else if (act === 'card') openCard(i);
   });
 
+
+  /* ---------- translated text over posters and postcards ---------- */
+  // Text read from each image (positions + colours in assets/i18n/blocks.json) is covered by
+  // boxes holding the translation for the chosen language (assets/i18n/<code>.json).
+  var OVL = { geo: null, tr: {} };
+  var showOriginal = false;
+  // rough glyph width per script, in em, to size the text so it fits its box
+  var GLYPH = { 'zh-Hans': 1, 'zh-Hant': 1, ja: 1, th: 0.6, km: 0.66, my: 0.72, ar: 0.52, fa: 0.52, ur: 0.52, hi: 0.62, ne: 0.62, bn: 0.62 };
+  function loadJSON(url) {
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function ensureOverlay(code) {
+    if (code === 'ko') return Promise.resolve(false);
+    var g = OVL.geo ? Promise.resolve(OVL.geo) : loadJSON('assets/i18n/blocks.json').then(function (d) { OVL.geo = d; return d; });
+    var t = OVL.tr[code] ? Promise.resolve(OVL.tr[code]) : loadJSON('assets/i18n/' + code + '.json').then(function (d) { OVL.tr[code] = d; return d; });
+    return Promise.all([g, t]).then(function () { return true; }, function () { return false; });
+  }
+  function overlayHTML(key) {
+    if (lang === 'ko' || !key || !OVL.geo || !OVL.tr[lang]) return '';
+    var g = OVL.geo[key], words = OVL.tr[lang][key];
+    if (!g || !words) return '';
+    var em = GLYPH[lang] || 0.56, dir = isRtl() ? ' dir="rtl"' : '';
+    return g.b.map(function (b, n) {
+      var text = words[n];
+      if (!text) return '';
+      var bw = b[2] * 100, bh = b[3] * g.a * 100;          // box size in cqw (percent of image width)
+      var fit = Math.sqrt((bw * bh) / (Math.max(1, text.length) * em * 1.22)) * 0.9;
+      var fs = Math.max(0.5, Math.min(fit, b[4]));
+      return '<b' + dir + (b[5] ? ' class="c"' : '') + ' style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + bw + '%;height:' + (b[3] * 100) +
+        '%;font-size:' + fs.toFixed(2) + 'cqw;background:' + b[6] + ';color:' + b[7] + '">' + esc(text) + '</b>';
+    }).join('');
+  }
+  function paintOverlay(el, key) { if (el) el.innerHTML = overlayHTML(key); }
+  function hasOverlay() { return lang !== 'ko' && !!OVL.tr[lang]; }
+  function syncToggles() {
+    var on = hasOverlay();
+    document.documentElement.classList.toggle('show-original', on && showOriginal);
+    $$('[data-ovl-toggle]').forEach(function (b) {
+      b.hidden = !on;
+      b.textContent = showOriginal ? tr('translated') : tr('original');
+      b.setAttribute('aria-pressed', showOriginal ? 'true' : 'false');
+    });
+    var hint = $('#viewer-hint');
+    if (hint) hint.classList.toggle('hide-sm', on);
+  }
+  function refreshOverlays() {
+    var want = lang;
+    ensureOverlay(want).then(function () {
+      if (want !== lang) return;              // language changed again meanwhile
+      $$('.poster-btn .ovl', track).forEach(function (el) { paintOverlay(el, el.getAttribute('data-key')); });
+      if ($('#viewer').open) paintOverlay($('#viewer-ovl'), V.key);
+      syncToggles();
+    });
+    syncToggles();
+  }
+  $$('[data-ovl-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () { showOriginal = !showOriginal; syncToggles(); });
+  });
+
   /* ---------- viewer (zoom + pan) ---------- */
   var viewer = $('#viewer');
   var vstage = $('#viewer-stage');
   var vimg = $('#viewer-img');
+  var vwrap = $('#viewer-wrap');
   var V = { items: [], index: 0, s: 1, x: 0, y: 0, fitW: 0, fitH: 0, left: 0, top: 0, natW: 1, natH: 1, token: 0 };
   var MAX_S = 6;
 
   function buildPosterItems() {
     return T.map(function (t) {
-      return { sm: posterSm(t), lg: posterLg(t), kicker: 'BOOTH ' + t.no + ' · ' + tr('poster'), title: displayName(t), alt: t.posterAlt };
+      return { sm: posterSm(t), lg: posterLg(t), key: t.slug, kicker: 'BOOTH ' + t.no + ' · ' + tr('poster'), title: displayName(t), alt: t.posterAlt };
     });
   }
   function buildSingleImages() {
@@ -504,9 +564,14 @@
     b.addEventListener('click', function () { openViewer(singleImages[b.getAttribute('data-open-image')], 0); });
   });
 
-  function openViewer(items, i) {
+  var vPrev = $('#viewer-prev'), vNext = $('#viewer-next');
+  function openViewer(items, i, mode) {
     V.items = items;
-    viewer.dataset.mode = items.length > 1 ? 'multi' : 'single';
+    V.mode = mode || (items.length > 1 ? 'multi' : 'single');
+    viewer.dataset.mode = V.mode;
+    // A postcard's two pages get front/back buttons; posters keep previous/next.
+    vPrev.textContent = V.mode === 'card' ? tr('front') : tr('prev');
+    vNext.textContent = V.mode === 'card' ? tr('back') : tr('next');
     if (!viewer.open) viewer.showModal();
     showItem(i);
   }
@@ -514,9 +579,14 @@
     var n = V.items.length;
     V.index = (i + n) % n;
     var it = V.items[V.index];
+    var card = V.mode === 'card';
+    vPrev.setAttribute('aria-pressed', card && V.index === 0 ? 'true' : 'false');
+    vNext.setAttribute('aria-pressed', card && V.index === 1 ? 'true' : 'false');
     $('#viewer-kicker').textContent = it.kicker;
     $('#viewer-title').textContent = it.title;
     vimg.alt = it.alt || '';
+    V.key = it.key || null;
+    paintOverlay($('#viewer-ovl'), V.key);
     var token = ++V.token;
     var ready = function () {
       if (token !== V.token) return;
@@ -539,14 +609,14 @@
     var w = sw - pad * 2, h = w / r;
     if (h > sh - pad * 2) { h = sh - pad * 2; w = h * r; }
     V.fitW = w; V.fitH = h; V.left = (sw - w) / 2; V.top = (sh - h) / 2;
-    vimg.style.width = w + 'px';
-    vimg.style.height = h + 'px';
-    vimg.style.left = V.left + 'px';
-    vimg.style.top = V.top + 'px';
+    vwrap.style.width = w + 'px';
+    vwrap.style.height = h + 'px';
+    vwrap.style.left = V.left + 'px';
+    vwrap.style.top = V.top + 'px';
     V.s = 1; V.x = 0; V.y = 0;
     apply();
   }
-  function apply() { vimg.style.transform = 'translate(' + V.x + 'px,' + V.y + 'px) scale(' + V.s + ')'; }
+  function apply() { vwrap.style.transform = 'translate(' + V.x + 'px,' + V.y + 'px) scale(' + V.s + ')'; }
   function clampPan() {
     var sw = vstage.clientWidth, sh = vstage.clientHeight;
     var w = V.fitW * V.s, h = V.fitH * V.s;
@@ -568,9 +638,9 @@
   }
   function animateTo(fn) {
     if (reduceMotion) { fn(); return; }
-    vimg.style.transition = 'transform .25s ease';
+    vwrap.style.transition = 'transform .25s ease';
     fn();
-    setTimeout(function () { vimg.style.transition = ''; }, 260);
+    setTimeout(function () { vwrap.style.transition = ''; }, 260);
   }
 
   var ptrs = new Map();
@@ -658,8 +728,8 @@
       });
     });
   });
-  $('#viewer-prev').addEventListener('click', function () { showItem(V.index - 1); });
-  $('#viewer-next').addEventListener('click', function () { showItem(V.index + 1); });
+  vPrev.addEventListener('click', function () { showItem(V.mode === 'card' ? 0 : V.index - 1); });
+  vNext.addEventListener('click', function () { showItem(V.mode === 'card' ? 1 : V.index + 1); });
   viewer.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight' && V.items.length > 1) { showItem(V.index + 1); }
     else if (e.key === 'ArrowLeft' && V.items.length > 1) { showItem(V.index - 1); }
@@ -731,39 +801,16 @@
     setTimeout(function () { btn.textContent = tr('copy'); }, 2200);
   });
 
-  /* ---------- postcard ---------- */
-  var postcard = $('#postcard');
-  var flip = $('#pc-flip');
-  var pcFront = $('#pc-front'), pcBack = $('#pc-back');
-  var pc = { i: 0, side: 'front' };
-  function setSide(side) {
-    pc.side = side;
-    flip.classList.toggle('is-back', side === 'back');
-    flip.setAttribute('aria-label', tr('flipAria'));
-    $$('.seg button', postcard).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-side') === side ? 'true' : 'false'); });
-  }
+  /* ---------- postcard: opens straight into the full-screen viewer ---------- */
+  // Front and back are the viewer's two pages: swipe left/right, or tap 앞면 / 뒷면 at the bottom.
   function openCard(i) {
     var t = T[i];
-    pc.i = i;
-    $('#pc-kicker').textContent = 'BOOTH ' + t.no + ' · ' + tr('postcard');
-    $('#pc-title').textContent = displayName(t);
-    pcFront.src = cardImg(t, 'front');
-    pcFront.alt = t.name + ' · ' + tr('postcard') + ' · ' + tr('front');
-    pcBack.src = cardImg(t, 'back');
-    pcBack.alt = t.name + ' · ' + tr('postcard') + ' · ' + tr('back');
-    flip.style.setProperty('--card-ratio', cardRatio(t));
-    setSide('front');
-    postcard.showModal();
-  }
-  flip.addEventListener('click', function () { setSide(pc.side === 'front' ? 'back' : 'front'); });
-  $$('.seg button', postcard).forEach(function (b) {
-    b.addEventListener('click', function () { setSide(b.getAttribute('data-side')); });
-  });
-  $('#pc-zoom').addEventListener('click', function () {
-    var t = T[pc.i];
     openViewer([
-      { sm: cardImg(t, 'front'), lg: cardImg(t, 'front'), kicker: 'BOOTH ' + t.no + ' · ' + tr('postcard') + ' · ' + tr('front'), title: displayName(t), alt: t.name + ' · ' + tr('front') },
-      { sm: cardImg(t, 'back'), lg: cardImg(t, 'back'), kicker: 'BOOTH ' + t.no + ' · ' + tr('postcard') + ' · ' + tr('back'), title: displayName(t), alt: t.name + ' · ' + tr('back') }
-    ], pc.side === 'front' ? 0 : 1);
-  });
+      { sm: cardImg(t, 'front'), lg: cardImg(t, 'front'), key: t.slug + '-front', kicker: 'BOOTH ' + t.no + ' · ' + tr('postcard') + ' · ' + tr('front'), title: displayName(t), alt: t.name + ' · ' + tr('postcard') + ' · ' + tr('front') },
+      { sm: cardImg(t, 'back'), lg: cardImg(t, 'back'), key: t.slug + '-back', kicker: 'BOOTH ' + t.no + ' · ' + tr('postcard') + ' · ' + tr('back'), title: displayName(t), alt: t.name + ' · ' + tr('postcard') + ' · ' + tr('back') }
+    ], 0, 'card');
+  }
+  /* ---------- start ---------- */
+  applyLang(pickInitialLang());
+  route(true);
 })();

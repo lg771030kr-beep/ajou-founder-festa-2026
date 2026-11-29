@@ -124,11 +124,17 @@
     </div>
   </div>
   <div class="viewer-stage" id="viewer-stage">
-    <img id="viewer-img" alt="" draggable="false">
+    <div class="vwrap" id="viewer-wrap">
+      <img id="viewer-img" alt="" draggable="false">
+      <div class="ovl" id="viewer-ovl" aria-hidden="true"></div>
+    </div>
   </div>
   <div class="viewer-foot">
     <button type="button" class="btn btn-small btn-ghost" id="viewer-prev" data-i18n="prev">이전</button>
-    <p class="viewer-hint" id="viewer-hint" data-i18n="viewerHint">두 손가락으로 벌리거나 두 번 탭하면 확대돼요</p>
+    <div class="viewer-mid">
+      <button type="button" class="ovl-toggle" data-ovl-toggle hidden></button>
+      <p class="viewer-hint" id="viewer-hint" data-i18n="viewerHint">두 손가락으로 벌리거나 두 번 탭하면 확대돼요</p>
+    </div>
     <button type="button" class="btn btn-small btn-ghost" id="viewer-next" data-i18n="next">다음</button>
   </div>
 </dialog>
@@ -151,33 +157,6 @@
     <div class="mvp-neck" aria-hidden="true"></div>
     <div class="mvp-base" aria-hidden="true"></div>
   </div>
-</dialog>
-
-<!-- Postcard detail -->
-<dialog class="sheet postcard" id="postcard" aria-labelledby="pc-title">
-  <div class="pc-head">
-    <div>
-      <p class="kicker" id="pc-kicker"></p>
-      <h2 class="pc-title" id="pc-title"></h2>
-    </div>
-    <button type="button" class="icon-btn icon-btn-close" data-close data-i18n-aria="close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-  </div>
-  <div class="pc-stage">
-    <button type="button" class="pc-flip" id="pc-flip">
-      <span class="pc-inner">
-        <img class="pc-face pc-front" id="pc-front" alt="">
-        <img class="pc-face pc-back" id="pc-back" alt="">
-      </span>
-    </button>
-  </div>
-  <div class="pc-controls">
-    <div class="seg" role="group">
-      <button type="button" data-side="front" aria-pressed="true" data-i18n="front">앞면</button>
-      <button type="button" data-side="back" aria-pressed="false" data-i18n="back">뒷면</button>
-    </div>
-    <button type="button" class="btn btn-small btn-ghost" id="pc-zoom" data-i18n="zoom">크게 보기</button>
-  </div>
-  <p class="pc-hint" data-i18n="flipHint">엽서를 누르면 뒤집혀요</p>
 </dialog>
 
 <!-- Language picker -->
