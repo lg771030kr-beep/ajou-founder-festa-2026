@@ -13,6 +13,7 @@
     });
   }
   function displayName(t) { return t.sub ? t.name + ' (' + t.sub + ')' : t.name; }
+  function posterXs(t) { return 'assets/posters/' + t.slug + '-xs.jpg'; }
   function posterSm(t) { return 'assets/posters/' + t.slug + '-sm.jpg'; }
   function posterLg(t) { return 'assets/posters/' + t.slug + '.jpg'; }
   function cardImg(t, side, small) { return 'assets/cards/' + t.slug + '-' + side + (small ? '-sm' : '') + '.jpg'; }
@@ -20,11 +21,13 @@
   function linkKind(t) { return t.link && t.link.url ? (t.link.kind || 'mvp') : null; }
   function prettyUrl(u) { return u.replace(/^https?:\/\//, '').replace(/\/$/, ''); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Inside an embedded viewer the page cannot rely on its own history entries.
+  var inFrame = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
 
   var ICON_ZOOM = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"></circle><path d="M15 15l5 5M10.5 8v5M8 10.5h5"></path></svg>';
   var ICON_QR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 18v3"></path></svg>';
-  var ICON_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>';
   var ICON_MONITOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"></rect><path d="M12 16.5v3.5M8 20.5h8M9 10.5h6"></path></svg>';
 
   /* ---------- render ---------- */
@@ -43,7 +46,7 @@
       : kind ? ['MVP 체험 QR', '눌러서 보기']
       : ['MVP', '링크 준비 중'];
     var monitorLabel = kind === 'instagram' ? '인스타그램 QR 보기' : kind ? 'MVP 체험 QR 보기' : 'MVP 안내 보기';
-    return '<article class="booth" id="booth-' + t.no + '" data-i="' + i + '" aria-labelledby="booth-' + t.no + '-name" style="--card-ratio:' + cardRatio(t) + '">' +
+    return '<article class="booth" id="b-' + t.no + '" data-i="' + i + '" aria-labelledby="b-' + t.no + '-name" style="--card-ratio:' + cardRatio(t) + '">' +
       '<div class="board">' +
         bannerHTML(t) +
         '<button class="poster-btn" type="button" data-act="poster" data-i="' + i + '" aria-label="' + esc(t.name) + ' 포스터 크게 보기">' +
@@ -70,53 +73,56 @@
         '<div class="desk-skirt" aria-hidden="true"><span>BOOTH</span><strong>' + t.no + '</strong></div>' +
       '</div>' +
       '<div class="booth-cap">' +
-        '<h3 id="booth-' + t.no + '-name"><span class="cap-no">' + t.no + '</span><span class="cap-name">' + esc(t.name) + '</span>' +
+        '<h3 id="b-' + t.no + '-name"><span class="cap-no">' + t.no + '</span><span class="cap-name">' + esc(t.name) + '</span>' +
           (t.sub ? '<span class="cap-sub">' + esc(t.sub) + '</span>' : '') + '</h3>' +
-        '<p class="cap-owner">' + esc(t.owner) + '</p>' +
-        '<p class="cap-tag">' + esc(t.tagline) + '</p>' +
+        '<p class="cap-line"><b>' + esc(t.owner) + '</b> · ' + esc(t.tagline) + '</p>' +
       '</div>' +
     '</article>';
   }
 
+  var app = $('#app');
   var track = $('#hall-track');
   var index = $('#booth-index');
-  var hall = $('#hall');
+  var stage = $('#hall-stage');
+  var hallEl = $('#screen-hall');
+
   track.innerHTML = T.map(boothHTML).join('');
   index.innerHTML = T.map(function (t, i) {
     return '<a href="#booth-' + t.no + '" data-goto="' + i + '"><span>' + t.no + '</span>' + esc(t.name) + '</a>';
   }).join('');
-  $('#team-list').innerHTML = T.map(function (t, i) {
-    var kind = linkKind(t);
-    var chip = kind === 'mvp' ? '<span class="team-chip">MVP</span>' : kind === 'instagram' ? '<span class="team-chip">INSTA</span>' : '';
-    return '<li><a class="team-row" href="#booth-' + t.no + '" data-goto="' + i + '" data-page="1">' +
-      '<span class="team-no">' + t.no + '</span>' +
-      '<span class="team-main"><span class="team-name">' + esc(t.name) + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '') + '</span>' +
-      '<span class="team-meta">' + esc(t.owner) + ' · ' + esc(t.tagline) + '</span></span>' +
-      '<span class="team-side">' + chip + ICON_ARROW + '</span></a></li>';
+
+  function wallSet(hidden) {
+    return '<div class="wall-set"' + (hidden ? ' aria-hidden="true"' : '') + '>' + T.map(function (t) {
+      return '<a class="wall-item" href="#booth-' + t.no + '"' + (hidden ? ' tabindex="-1"' : ' aria-label="' + esc(t.no + ' ' + t.name) + ' 부스로 입장"') + '>' +
+        '<img src="' + posterXs(t) + '" alt="" width="320" height="453" decoding="async"><span>' + t.no + '</span></a>';
+    }).join('') + '</div>';
+  }
+  $('#wall-track').innerHTML = wallSet(false) + wallSet(true);
+
+  $('#teams-grid').innerHTML = T.map(function (t, i) {
+    return '<li><a href="#booth-' + t.no + '" data-team="' + i + '">' +
+      '<img src="' + posterXs(t) + '" alt="" width="320" height="453" loading="lazy" decoding="async">' +
+      '<span class="tg-line"><span class="tg-no">' + t.no + '</span><span>' + esc(t.name) + '</span></span></a></li>';
   }).join('');
 
-  var hint = $('.hall-swipe-hint');
-  if (hint && window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) {
-    hint.textContent = '양옆 화살표나 위의 부스 번호를 눌러 이동해요';
-  }
-
-  /* ---------- hall navigation ---------- */
+  /* ---------- hall: booth navigation ---------- */
   var booths = $$('.booth', track);
   var chips = $$('a', index);
+  var teamLinks = $$('#teams-grid a');
   var prevBtn = $('#hall-prev');
   var nextBtn = $('#hall-next');
   var counter = $('#hall-counter');
-  var current = -1;
+  var currentBooth = -1;
 
   function setCurrent(i) {
-    if (i === current) return;
-    current = i;
+    if (i === currentBooth) return;
+    currentBooth = i;
     chips.forEach(function (c, k) { c.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    teamLinks.forEach(function (c, k) { c.setAttribute('aria-current', k === i ? 'true' : 'false'); });
     counter.textContent = T[i].no + ' / ' + T.length;
     var chip = chips[i];
-    if (chip) {
-      var left = chip.offsetLeft - (index.clientWidth - chip.offsetWidth) / 2;
-      index.scrollTo({ left: Math.max(0, left), behavior: reduceMotion ? 'auto' : 'smooth' });
+    if (chip && index.clientWidth) {
+      index.scrollTo({ left: Math.max(0, chip.offsetLeft - (index.clientWidth - chip.offsetWidth) / 2), behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   }
   function updateArrows() {
@@ -140,50 +146,188 @@
     requestAnimationFrame(function () { ticking = false; setCurrent(nearest()); updateArrows(); });
   }, { passive: true });
 
+  function setHash(h) {
+    try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) { /* ignore */ }
+  }
   function goToBooth(i, opts) {
     opts = opts || {};
     i = clamp(i, 0, booths.length - 1);
     var b = booths[i];
     var left = b.offsetLeft - (track.clientWidth - b.offsetWidth) / 2;
     if (opts.instant || reduceMotion) {
-      // 'auto' would follow the CSS scroll-behavior (smooth), so switch it off for a real jump.
-      var root = document.documentElement;
+      // 'auto' would follow the CSS smooth scrolling, so switch it off for a real jump.
       track.style.scrollBehavior = 'auto';
-      root.style.scrollBehavior = 'auto';
       track.scrollLeft = left;
-      if (opts.page) hall.scrollIntoView({ block: 'start' });
       track.style.scrollBehavior = '';
-      root.style.scrollBehavior = '';
     } else {
       track.scrollTo({ left: left, behavior: 'smooth' });
-      if (opts.page) hall.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     setCurrent(i);
-    if (!opts.keepHash) {
-      try { history.replaceState(null, '', '#booth-' + T[i].no); } catch (e) { /* ignore */ }
-    }
+    if (!opts.keepHash && currentScreen === 'hall') setHash('#booth-' + T[i].no);
   }
   prevBtn.addEventListener('click', function () { goToBooth(nearest() - 1); });
   nextBtn.addEventListener('click', function () { goToBooth(nearest() + 1); });
+
+  // Fit one whole booth (board, desk, caption) into the space the hall has.
+  function sizeHall() {
+    var W = stage.clientWidth, H = stage.clientHeight;
+    if (!W || !H) return;
+    var capEl = booths[0] && booths[0].querySelector('.booth-cap');
+    var cap = (capEl && capEl.offsetHeight) || 64, minPad = 16;
+    var bw = Math.min(380, W * 0.8, (H - minPad - 10 - cap - 10) / 2.305);
+    bw = Math.max(150, bw);
+    var pad = Math.max(minPad, Math.round((H - (2.305 * bw + 10 + cap + 10)) * 0.42));
+    hallEl.style.setProperty('--bw', bw.toFixed(1) + 'px');
+    hallEl.style.setProperty('--pad-top', pad + 'px');
+  }
+  function refit() {
+    if (currentScreen !== 'hall') return;
+    sizeHall();
+    goToBooth(currentBooth < 0 ? 0 : currentBooth, { instant: true, keepHash: true });
+    updateArrows();
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(refit).observe(stage);
+  else window.addEventListener('resize', refit);
+
+  function lightsOn() {
+    if (reduceMotion) return;
+    booths.forEach(function (b, k) { b.style.setProperty('--k', Math.abs(k - currentBooth)); });
+    hallEl.classList.remove('is-entering');
+    void hallEl.offsetWidth;
+    hallEl.classList.add('is-entering');
+    setTimeout(function () { hallEl.classList.remove('is-entering'); }, 2200);
+  }
+
+  /* ---------- screens + doors ---------- */
+  var screens = { lobby: $('#screen-lobby'), hall: hallEl };
+  var currentScreen = null;
+  var enteredByPush = false;
+  var gate = $('#gate'), gateL = $('#gate-l'), gateR = $('#gate-r'), gateLabel = $('#gate-label');
+  var gateBusy = false;
+
+  function settle(anims, ms) {
+    return Promise.race([Promise.all(anims.map(function (a) { return a.finished; })), wait(ms)])
+      .then(function () { anims.forEach(function (a) { try { a.finish(); } catch (e) { /* ignore */ } }); });
+  }
+  function playGate(kind, mid, afterMid) {
+    if (reduceMotion || gateBusy || !gate.animate) { mid(); if (afterMid) afterMid(); return; }
+    gateBusy = true;
+    $('#gate-pill').textContent = kind === 'enter' ? 'ONLINE EXHIBITION' : 'AJOU START';
+    $('#gate-title').textContent = kind === 'enter' ? '온라인 전시장' : '로비';
+    $('#gate-sub').textContent = kind === 'enter' ? '14 BOOTHS · 2026 AJOU FOUNDER FESTA' : '2026 아주 창업인 페스타';
+    gate.hidden = false;
+    var shut = 'cubic-bezier(.7,0,.3,1)', open = 'cubic-bezier(.2,.75,.2,1)';
+    var closing = [
+      gateL.animate([{ transform: 'translateX(-101%)' }, { transform: 'translateX(0)' }], { duration: 460, easing: shut, fill: 'forwards' }),
+      gateR.animate([{ transform: 'translateX(101%)' }, { transform: 'translateX(0)' }], { duration: 460, easing: shut, fill: 'forwards' }),
+      gateLabel.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: 300, easing: 'ease-out', fill: 'forwards' })
+    ];
+    settle(closing, 1400).then(function () {
+      mid();
+      return wait(kind === 'enter' ? 380 : 180);
+    }).then(function () {
+      if (afterMid) afterMid();
+      return settle([
+        gateL.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-101%)' }], { duration: 760, easing: open, fill: 'forwards' }),
+        gateR.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(101%)' }], { duration: 760, easing: open, fill: 'forwards' }),
+        gateLabel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' })
+      ], 1800);
+    }).then(function () {
+      gate.hidden = true;
+      [gateL, gateR, gateLabel].forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); });
+      gateBusy = false;
+    });
+  }
+
+  function show(name, o) {
+    o = o || {};
+    var from = currentScreen;
+    if (from === name) return;
+    function swap() {
+      Object.keys(screens).forEach(function (k) {
+        var on = k === name;
+        screens[k].hidden = !on;
+        if ('inert' in screens[k]) screens[k].inert = !on;
+      });
+      app.setAttribute('data-screen', name);
+      currentScreen = name;
+      if (name === 'hall') {
+        sizeHall();
+        goToBooth(o.booth || 0, { instant: true, keepHash: true });
+        updateArrows();
+      }
+      var head = screens[name].querySelector('[data-focus]');
+      if (head && from) head.focus({ preventScroll: true });
+    }
+    if (!from || !o.animate) {
+      swap();
+      if (name === 'hall') lightsOn();
+      return;
+    }
+    playGate(name === 'hall' ? 'enter' : 'exit', swap, name === 'hall' ? lightsOn : null);
+  }
+
+  function parseHash() {
+    var h = location.hash;
+    if (h === '#hall') return { s: 'hall', i: null };
+    var m = /^#booth-(\d{2})$/.exec(h);
+    if (m) {
+      var i = T.findIndex(function (t) { return t.no === m[1]; });
+      if (i >= 0) return { s: 'hall', i: i };
+    }
+    return { s: 'lobby' };
+  }
+  function route(initial) {
+    var r = parseHash();
+    if (r.s === 'hall') {
+      var i = r.i == null ? Math.max(0, currentBooth) : r.i;
+      if (currentScreen === 'hall') { goToBooth(i, { keepHash: true }); return; }
+      enteredByPush = !initial && !inFrame;
+      show('hall', { animate: !initial, booth: i });
+    } else {
+      show('lobby', { animate: !initial });
+    }
+  }
+  function navigate(hash) {
+    if (inFrame || location.hash === hash) { setHash(hash); route(false); }
+    else { location.hash = hash; }
+  }
+  window.addEventListener('hashchange', function () { route(false); });
+
   document.addEventListener('click', function (e) {
-    var a = e.target.closest('[data-goto]');
+    var a = e.target.closest('a[href^="#"]');
     if (!a) return;
-    e.preventDefault();
-    goToBooth(+a.getAttribute('data-goto'), { page: a.hasAttribute('data-page') });
+    if (a.hasAttribute('data-goto')) {           // booth chips inside the hall
+      e.preventDefault();
+      goToBooth(+a.getAttribute('data-goto'));
+      return;
+    }
+    if (a.hasAttribute('data-team')) {           // the all-booths sheet
+      e.preventDefault();
+      var i = +a.getAttribute('data-team');
+      $('#teams').close();
+      if (currentScreen === 'hall') goToBooth(i);
+      else navigate('#booth-' + T[i].no);
+      return;
+    }
+    var h = a.getAttribute('href');
+    if (/^#(lobby|hall|booth-\d{2})$/.test(h) && inFrame) {
+      e.preventDefault();
+      navigate(h);
+    }
   });
 
-  function fromHash() {
-    var m = /^#booth-(\d{2})$/.exec(location.hash);
-    if (!m) return false;
-    var i = T.findIndex(function (t) { return t.no === m[1]; });
-    if (i < 0) return false;
-    goToBooth(i, { instant: true, page: true });
-    return true;
-  }
-  window.addEventListener('hashchange', fromHash);
-  window.addEventListener('resize', function () { if (current >= 0) goToBooth(current, { instant: true, keepHash: true }); });
-  if (!fromHash()) { setCurrent(0); }
-  updateArrows();
+  $('#hall-exit').addEventListener('click', function () {
+    if (enteredByPush) { history.back(); return; }
+    if (inFrame) { setHash(''); route(false); }
+    else { location.hash = '#lobby'; }
+  });
+
+  $$('[data-open-teams]').forEach(function (b) {
+    b.addEventListener('click', function () { $('#teams').showModal(); });
+  });
+
+  route(true);
 
   /* ---------- dialogs: shared ---------- */
   $$('dialog').forEach(function (dlg) {
@@ -205,7 +349,7 @@
 
   /* ---------- viewer (zoom + pan) ---------- */
   var viewer = $('#viewer');
-  var stage = $('#viewer-stage');
+  var vstage = $('#viewer-stage');
   var vimg = $('#viewer-img');
   var V = { items: [], index: 0, s: 1, x: 0, y: 0, fitW: 0, fitH: 0, left: 0, top: 0, natW: 1, natH: 1, token: 0 };
   var MAX_S = 6;
@@ -214,8 +358,7 @@
     return { sm: posterSm(t), lg: posterLg(t), kicker: 'BOOTH ' + t.no + ' · 포스터', title: displayName(t), alt: t.posterAlt };
   });
   var singleImages = {
-    festa: [{ sm: 'assets/img/festa-poster.jpg', lg: 'assets/img/festa-poster.jpg', kicker: 'AJOU START · 포스터', title: '2026 아주 창업인 페스타', alt: '2026 아주 창업인 페스타 with START 포스터' }],
-    guide: [{ sm: 'assets/img/guide-poster.jpg', lg: 'assets/img/guide-poster.jpg', kicker: 'EVENT GUIDE', title: '현장 안내 포스터', alt: '창업인 페스타 전시 안내 포스터: 다산관 1층과 지하 1층 조감도' }]
+    festa: [{ sm: 'assets/img/festa-poster.jpg', lg: 'assets/img/festa-poster.jpg', kicker: 'AJOU START · 포스터', title: '2026 아주 창업인 페스타', alt: '2026 아주 창업인 페스타 with START 포스터' }]
   };
   $$('[data-open-image]').forEach(function (b) {
     b.addEventListener('click', function () { openViewer(singleImages[b.getAttribute('data-open-image')], 0); });
@@ -251,7 +394,7 @@
     if (vimg.complete && vimg.naturalWidth) { vimg.onload = null; ready(); }
   }
   function layoutFit() {
-    var sw = stage.clientWidth, sh = stage.clientHeight, pad = 10;
+    var sw = vstage.clientWidth, sh = vstage.clientHeight, pad = 10;
     var r = V.natW / V.natH;
     var w = sw - pad * 2, h = w / r;
     if (h > sh - pad * 2) { h = sh - pad * 2; w = h * r; }
@@ -265,7 +408,7 @@
   }
   function apply() { vimg.style.transform = 'translate(' + V.x + 'px,' + V.y + 'px) scale(' + V.s + ')'; }
   function clampPan() {
-    var sw = stage.clientWidth, sh = stage.clientHeight;
+    var sw = vstage.clientWidth, sh = vstage.clientHeight;
     var w = V.fitW * V.s, h = V.fitH * V.s;
     V.x = w <= sw ? (V.fitW - w) / 2 : clamp(V.x, sw - V.left - w, -V.left);
     V.y = h <= sh ? (V.fitH - h) / 2 : clamp(V.y, sh - V.top - h, -V.top);
@@ -280,7 +423,7 @@
     apply();
   }
   function stagePoint(e) {
-    var r = stage.getBoundingClientRect();
+    var r = vstage.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
   function animateTo(fn) {
@@ -293,8 +436,8 @@
   var ptrs = new Map();
   var g = null;
   var lastTap = { t: 0, x: 0, y: 0 };
-  stage.addEventListener('pointerdown', function (e) {
-    try { stage.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+  vstage.addEventListener('pointerdown', function (e) {
+    try { vstage.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
     ptrs.set(e.pointerId, stagePoint(e));
     if (ptrs.size === 1) {
       var p = stagePoint(e);
@@ -307,9 +450,9 @@
         px: (mid.x - V.left - V.x) / V.s, py: (mid.y - V.top - V.y) / V.s
       };
     }
-    stage.classList.add('is-dragging');
+    vstage.classList.add('is-dragging');
   });
-  stage.addEventListener('pointermove', function (e) {
+  vstage.addEventListener('pointermove', function (e) {
     if (!ptrs.has(e.pointerId) || !g) return;
     var p = stagePoint(e);
     ptrs.set(e.pointerId, p);
@@ -353,12 +496,12 @@
       g = { type: 'pan', sx: rest.x, sy: rest.y, ox: V.x, oy: V.y, t: 0, moved: true };
     } else if (ptrs.size === 0) {
       g = null;
-      stage.classList.remove('is-dragging');
+      vstage.classList.remove('is-dragging');
     }
   }
-  stage.addEventListener('pointerup', endPointer);
-  stage.addEventListener('pointercancel', endPointer);
-  stage.addEventListener('wheel', function (e) {
+  vstage.addEventListener('pointerup', endPointer);
+  vstage.addEventListener('pointercancel', endPointer);
+  vstage.addEventListener('wheel', function (e) {
     e.preventDefault();
     var p = stagePoint(e);
     zoomAt(V.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0022)), p.x, p.y);
@@ -366,7 +509,7 @@
 
   $$('[data-zoom]', viewer).forEach(function (b) {
     b.addEventListener('click', function () {
-      var cx = stage.clientWidth / 2, cy = stage.clientHeight / 2;
+      var cx = vstage.clientWidth / 2, cy = vstage.clientHeight / 2;
       var z = b.getAttribute('data-zoom');
       animateTo(function () {
         if (z === 'in') zoomAt(V.s * 1.6, cx, cy);
@@ -380,14 +523,14 @@
   viewer.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight' && V.items.length > 1) { showItem(V.index + 1); }
     else if (e.key === 'ArrowLeft' && V.items.length > 1) { showItem(V.index - 1); }
-    else if (e.key === '+' || e.key === '=') { zoomAt(V.s * 1.4, stage.clientWidth / 2, stage.clientHeight / 2); }
-    else if (e.key === '-') { zoomAt(V.s / 1.4, stage.clientWidth / 2, stage.clientHeight / 2); }
+    else if (e.key === '+' || e.key === '=') { zoomAt(V.s * 1.4, vstage.clientWidth / 2, vstage.clientHeight / 2); }
+    else if (e.key === '-') { zoomAt(V.s / 1.4, vstage.clientWidth / 2, vstage.clientHeight / 2); }
   });
   window.addEventListener('resize', function () { if (viewer.open) layoutFit(); });
   viewer.addEventListener('close', function () {
     ptrs.clear(); g = null;
     // Poster viewer opened from a booth: keep the hall on that booth.
-    if (V.items === posterItems) goToBooth(V.index, { instant: true, keepHash: true });
+    if (V.items === posterItems && currentScreen === 'hall') goToBooth(V.index, { instant: true });
   });
 
   /* ---------- monitor: MVP QR ---------- */
@@ -427,7 +570,7 @@
       mvpUrl = '';
       box.classList.add('is-empty');
       box.innerHTML = '<div class="qr-empty">' + ICON_MONITOR + '<span>MVP 링크 준비 중</span></div>';
-      help.textContent = '이 팀의 온라인 체험 링크는 아직 등록되지 않았어요. 현장 부스에서 직접 체험해 보세요.';
+      help.textContent = '이 팀의 온라인 체험 링크는 아직 등록되지 않았어요. 포스터와 엽서로 서비스를 살펴보세요.';
       url.hidden = true;
       actions.hidden = true;
     }
