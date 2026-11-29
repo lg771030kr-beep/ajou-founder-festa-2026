@@ -65,7 +65,7 @@ window.FESTA = {
       no: '07', slug: 'lumi', name: 'Lumi', sub: '루미', owner: '이상준', sky: 'night',
       tagline: '놓치고 있던 혜택을 찾아 주는 체리피킹 서비스',
       posterAlt: 'Lumi 포스터: 같은 소비, 다른 결과. 최대 5.5배의 차이.',
-      link: null, card: [100, 150]
+      link: { url: 'https://lumi-beta-dusky.vercel.app', qr: 'assets/qr/lumi.png' }, card: [100, 150]
     },
     {
       no: '08', slug: 'aubeanous', name: 'Aube à Nous', sub: '오브 아 누', owner: '이서연', sky: 'day',
