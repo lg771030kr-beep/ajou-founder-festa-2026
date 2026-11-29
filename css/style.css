@@ -360,40 +360,6 @@ h1, h2 { text-wrap: balance; }
 .hall-bar-title { display: flex; flex-direction: column; align-items: center; line-height: 1.15; text-align: center; }
 .hall-bar-title h2 { font-family: var(--font-display); font-weight: 400; font-size: 21px; color: var(--cream); }
 
-.booth-index {
-  position: relative;
-  flex: none;
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-left: var(--gutter-l);
-  padding-right: var(--gutter-r);
-  padding-block: 8px;
-  scroll-behavior: smooth;
-}
-.booth-index::-webkit-scrollbar { display: none; }
-.booth-index a {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 14px 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  color: var(--ink);
-  white-space: nowrap;
-  transition: background-color .15s ease, border-color .15s ease;
-}
-.booth-index a span { font-family: var(--font-latin); font-size: 12px; font-weight: 800; color: var(--accent-text); font-variant-numeric: tabular-nums; }
-.booth-index a:hover { border-color: var(--line-strong); }
-.booth-index a[aria-current="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: #FFFFFF; }
-.booth-index a[aria-current="true"] span { color: #FFE2C9; }
-
 .hall-stage { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; }
 .hall-track {
   position: relative;
@@ -464,8 +430,6 @@ h1, h2 { text-wrap: balance; }
 @media (max-height: 640px) {
   .hall-tips { display: none; }
   .hall-bar { min-height: 48px; padding-block: 2px; }
-  .booth-index { padding-block: 4px; }
-  .booth-index a { min-height: 34px; }
 }
 
 /* entering: the lights come on */
@@ -991,7 +955,7 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(3px); -webkit
 .pc-hint { text-align: center; font-size: 13px; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hall-track, .booth-index { scroll-behavior: auto; }
+  .hall-track { scroll-behavior: auto; }
   .wall-track { animation: none; }
   .wall-viewport { overflow-x: auto; }
   *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }

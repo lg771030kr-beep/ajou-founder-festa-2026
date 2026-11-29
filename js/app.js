@@ -85,7 +85,6 @@
 
   var app = $('#app');
   var track = $('#hall-track');
-  var index = $('#booth-index');
   var stage = $('#hall-stage');
   var hallEl = $('#screen-hall');
 
@@ -97,9 +96,6 @@
     rows += T.map(function (t, i) { return boothHTML(t, i, s * N + i, s !== 1); }).join('');
   }
   track.innerHTML = rows;
-  index.innerHTML = T.map(function (t, i) {
-    return '<a href="#booth-' + t.no + '" data-goto="' + i + '"><span>' + t.no + '</span>' + esc(t.name) + '</a>';
-  }).join('');
 
   function wallSet(hidden) {
     return '<div class="wall-set"' + (hidden ? ' aria-hidden="true"' : '') + '>' + T.map(function (t) {
@@ -117,7 +113,6 @@
 
   /* ---------- hall: booth navigation ---------- */
   var booths = $$('.booth', track);
-  var chips = $$('a', index);
   var teamLinks = $$('#teams-grid a');
   var prevBtn = $('#hall-prev');
   var nextBtn = $('#hall-next');
@@ -127,13 +122,8 @@
   function setCurrent(i) {
     if (i === currentBooth) return;
     currentBooth = i;
-    chips.forEach(function (c, k) { c.setAttribute('aria-current', k === i ? 'true' : 'false'); });
     teamLinks.forEach(function (c, k) { c.setAttribute('aria-current', k === i ? 'true' : 'false'); });
     counter.textContent = T[i].no + ' / ' + T.length;
-    var chip = chips[i];
-    if (chip && index.clientWidth) {
-      index.scrollTo({ left: Math.max(0, chip.offsetLeft - (index.clientWidth - chip.offsetWidth) / 2), behavior: reduceMotion ? 'auto' : 'smooth' });
-    }
   }
   function updateArrows() { /* the row loops, so both arrows always work */ }
   var currentPos = -1;
@@ -348,11 +338,6 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;
-    if (a.hasAttribute('data-goto')) {           // booth chips inside the hall
-      e.preventDefault();
-      goToBooth(+a.getAttribute('data-goto'));
-      return;
-    }
     if (a.hasAttribute('data-team')) {           // the all-booths sheet
       e.preventDefault();
       var i = +a.getAttribute('data-team');
