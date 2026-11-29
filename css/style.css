@@ -804,7 +804,11 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(3px); -webkit
 }
 .ovl b.c { justify-content: center; text-align: center; }
 .ovl b.one { white-space: nowrap; }
+.ovl b.h { font-weight: 900; line-height: 1.08; text-wrap-style: balance; }
+.ovl b.v { writing-mode: vertical-rl; padding: 0.14em 0; }
 html.show-original .ovl { display: none; }
+/* off-screen box used to measure translated text before it is shown */
+.ovl.ovl-fit, html.show-original .ovl.ovl-fit { display: block; position: fixed; inset: auto; left: -20000px; top: 0; width: 1600px; visibility: hidden; }
 .ovl-toggle {
   min-height: 40px;
   padding: 0 16px;

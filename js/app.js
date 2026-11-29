@@ -504,11 +504,15 @@
     if (lang === 'ko' || !key || !OVL.geo || !OVL.tr[lang]) return '';
     var g = OVL.geo[key], words = OVL.tr[lang][key];
     if (!g || !words) return '';
-    var em = GLYPH[lang] || 0.56, dir = isRtl() ? ' dir="rtl"' : '';
+    var base = GLYPH[lang] || 0.56, dir = isRtl() ? ' dir="rtl"' : '';
     return g.b.map(function (b, n) {
       var text = words[n];
       if (!text) return '';
-      var bw = b[2] * 100, bh = b[3] * g.a * 100;          // box size in cqw (percent of image width)
+      var flags = b[8] || '', vert = flags.indexOf('v') >= 0;   // h = heavy display type, v = vertical (e.g. a tall name plate)
+      var latin = /^[\x20-\x7e]+$/.test(text);            // e.g. a brand name kept in Latin letters
+      var heavy = flags.indexOf('h') >= 0, em = (latin ? 0.56 : base) * (heavy ? 1.12 : 1);   // heavy glyphs run wider
+      var w = b[2] * 100, h = b[3] * g.a * 100;            // box size in cqw (percent of image width)
+      var bw = vert ? h : w, bh = vert ? w : h;            // measured along / across the line
       var fit = Math.sqrt((bw * bh) / (Math.max(1, text.length) * em * 1.22)) * 0.86;
       if (!NO_SPACES[lang]) {
         // a single word must fit on one line, or it would break mid-word
@@ -518,11 +522,49 @@
       var one = bh < b[4] * 1.9;                           // the original was a single line
       if (one) fit = (bw * 0.95) / (Math.max(1, text.length) * em);
       var fs = Math.max(0.5, Math.min(fit, b[4]));
-      return '<b' + dir + ' class="' + (b[5] ? 'c' : '') + (one ? ' one' : '') + '" style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + bw + '%;height:' + (b[3] * 100) +
+      return '<b' + dir + ' class="' + (b[5] ? 'c' : '') + (one ? ' one' : '') + (vert ? ' v' : '') + (heavy ? ' h' : '') +
+        '" style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + w + '%;height:' + (b[3] * 100) +
         '%;font-size:' + fs.toFixed(2) + 'cqw;background:' + b[6] + ';color:' + b[7] + '">' + esc(text) + '</b>';
     }).join('');
   }
-  function paintOverlay(el, key) { if (el) el.innerHTML = overlayHTML(key); }
+  // The size estimate above is rough, so each image's boxes are laid out once off screen at a
+  // fixed width and any text that still spills out is scaled down until it fits (cached per language).
+  var FITTED = {}, fitBox = null;
+  function fittedHTML(key) {
+    var html = overlayHTML(key);
+    if (!html) return '';
+    var id = lang + '|' + key;
+    if (FITTED[id]) return FITTED[id];
+    if (!fitBox) {
+      fitBox = document.createElement('div');
+      fitBox.className = 'ovl ovl-fit';
+      fitBox.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(fitBox);
+    }
+    fitBox.style.height = (1600 * OVL.geo[key].a) + 'px';
+    fitBox.innerHTML = html;
+    $$('b', fitBox).forEach(function (b) {
+      var one = b.classList.contains('one');
+      for (var k = 0; k < 6; k++) {
+        if (b.scrollWidth <= b.clientWidth && b.scrollHeight <= b.clientHeight) break;
+        var sx = b.scrollWidth / Math.max(1, b.clientWidth), sy = b.scrollHeight / Math.max(1, b.clientHeight);
+        // one line: shrink by the overflow; wrapped text: by its square root (it re-wraps as it shrinks)
+        var f = one ? Math.max(sx, sy) : Math.max(sx, Math.sqrt(sy));
+        b.style.fontSize = (parseFloat(b.style.fontSize) / f * 0.97).toFixed(2) + 'cqw';
+      }
+    });
+    FITTED[id] = fitBox.innerHTML;
+    fitBox.innerHTML = '';
+    return FITTED[id];
+  }
+  if (document.fonts && document.fonts.addEventListener) {
+    // a web font arriving changes text widths: measure again
+    document.fonts.addEventListener('loadingdone', function () {
+      FITTED = {};
+      if (lang !== 'ko' && OVL.geo) refreshOverlays();
+    });
+  }
+  function paintOverlay(el, key) { if (el) el.innerHTML = fittedHTML(key); }
   function hasOverlay() { return lang !== 'ko' && !!OVL.tr[lang]; }
   function syncToggles() {
     var on = hasOverlay();
