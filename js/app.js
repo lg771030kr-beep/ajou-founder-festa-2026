@@ -26,49 +26,84 @@
   // Inside an embedded viewer the page cannot rely on its own history entries.
   var inFrame = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
 
+  /* ---------- language ---------- */
+  var I18N = window.I18N || { languages: [], strings: { ko: {} } };
+  var TAGLINES = window.FESTA_TAGLINES || {};
+  var LANG_KEY = 'festa-lang';
+  var langByCode = {};
+  I18N.languages.forEach(function (l) { langByCode[l.code] = l; });
+  var lang = 'ko';
+
+  function tr(key, vars) {
+    var s = (I18N.strings[lang] && I18N.strings[lang][key]) || I18N.strings.en[key] || I18N.strings.ko[key] || key;
+    if (vars) s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
+    return s;
+  }
+  function isRtl() { return !!(langByCode[lang] && langByCode[lang].dir === 'rtl'); }
+  function tagline(team) {
+    if (lang === 'ko') return team.tagline;
+    var own = TAGLINES[team.slug] || {};
+    return own[lang] || (lang === 'zh-Hant' && own['zh-Hans']) || own.en || team.tagline;
+  }
+  // First visit: follow the phone's language when we have it, otherwise Korean.
+  function pickInitialLang() {
+    try {
+      var saved = localStorage.getItem(LANG_KEY);
+      if (saved && langByCode[saved]) return saved;
+    } catch (e) { /* storage unavailable */ }
+    var prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'ko']);
+    for (var k = 0; k < prefs.length; k++) {
+      var p = String(prefs[k] || '').toLowerCase();
+      if (/^zh-(hant|tw|hk|mo)/.test(p)) return 'zh-Hant';
+      if (/^zh/.test(p)) return 'zh-Hans';
+      if (/^(tl|fil)/.test(p)) return 'fil';
+      if (/^in(-|$)/.test(p)) return 'id';
+      var base = p.split('-')[0];
+      if (langByCode[base]) return base;
+    }
+    return 'ko';
+  }
+
   var ICON_ZOOM = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"></circle><path d="M15 15l5 5M10.5 8v5M8 10.5h5"></path></svg>';
   var ICON_QR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 18v3"></path></svg>';
   var ICON_MONITOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"></rect><path d="M12 16.5v3.5M8 20.5h8M9 10.5h6"></path></svg>';
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
 
   /* ---------- render ---------- */
-  function bannerHTML(t) {
-    var name = t.sub ? esc(t.name) + '<small>(' + esc(t.sub) + ')</small>' : esc(t.name);
-    return '<div class="banner banner--' + t.sky + '" aria-hidden="true">' +
+  function bannerHTML(team) {
+    var name = team.sub ? esc(team.name) + '<small>(' + esc(team.sub) + ')</small>' : esc(team.name);
+    return '<div class="banner banner--' + team.sky + '" aria-hidden="true">' +
       '<div class="banner-top"><i></i><span>아주 창업인 페스타<small> (ajou founder festa)</small></span><i></i></div>' +
       '<div class="banner-name">' + name + '</div>' +
-      '<div class="banner-tag">' + esc(t.tagline) + '</div>' +
+      '<div class="banner-tag"></div>' +
       '</div>';
   }
 
-  function boothHTML(t, i, pos, clone) {
-    var kind = linkKind(t);
-    var screen = kind === 'instagram' ? ['인스타그램 QR', '눌러서 보기']
-      : kind ? ['MVP 체험 QR', '눌러서 보기']
-      : ['MVP', '링크 준비 중'];
-    var monitorLabel = kind === 'instagram' ? '인스타그램 QR 보기' : kind ? 'MVP 체험 QR 보기' : 'MVP 안내 보기';
+  // Booth markup carries no words of its own; localizeBooths() fills them for the chosen language.
+  function boothHTML(team, i, pos, clone) {
     // Copies on either side of the real row make the hall loop; they stay out of the tab order.
     var tab = clone ? ' tabindex="-1"' : '';
-    var attrs = clone ? ' aria-hidden="true"' : ' id="b-' + t.no + '" aria-label="' + esc(t.no + ' ' + displayName(t)) + ' 부스"';
-    return '<article class="booth"' + attrs + ' data-i="' + i + '" data-pos="' + pos + '" style="--card-ratio:' + cardRatio(t) + '">' +
+    var attrs = clone ? ' aria-hidden="true"' : ' id="b-' + team.no + '" aria-label="' + esc(team.no + ' ' + displayName(team)) + '"';
+    return '<article class="booth"' + attrs + ' data-i="' + i + '" data-pos="' + pos + '" style="--card-ratio:' + cardRatio(team) + '">' +
       '<div class="board">' +
-        bannerHTML(t) +
-        '<button class="poster-btn" type="button" data-act="poster" data-i="' + i + '"' + tab + ' aria-label="' + esc(t.name) + ' 포스터 크게 보기">' +
-          '<img src="' + posterSm(t) + '" alt="' + esc(t.posterAlt) + '" width="800" height="1133" loading="lazy" decoding="async">' +
+        bannerHTML(team) +
+        '<button class="poster-btn" type="button" data-act="poster" data-i="' + i + '"' + tab + '>' +
+          '<img src="' + posterSm(team) + '" alt="' + esc(team.posterAlt) + '" width="800" height="1133" loading="lazy" decoding="async">' +
           '<span class="zoom-badge">' + ICON_ZOOM + '</span>' +
         '</button>' +
       '</div>' +
       '<div class="desk">' +
         '<div class="desk-items">' +
-          '<button class="monitor" type="button" data-act="mvp" data-i="' + i + '"' + tab + ' aria-label="' + esc(t.name) + ' 모니터, ' + monitorLabel + '">' +
-            '<span class="monitor-screen"><img src="' + posterSm(t) + '" alt="" loading="lazy" decoding="async">' +
-              '<span class="screen-label">' + ICON_QR + '<span>' + screen[0] + '</span><small>' + screen[1] + '</small></span>' +
+          '<button class="monitor" type="button" data-act="mvp" data-i="' + i + '"' + tab + '>' +
+            '<span class="monitor-screen"><img src="' + posterSm(team) + '" alt="" loading="lazy" decoding="async">' +
+              '<span class="screen-label">' + ICON_QR + '<span class="sl-main"></span><small class="sl-sub"></small></span>' +
               '<span class="tap-dot"></span></span>' +
             '<span class="monitor-neck"></span><span class="monitor-base"></span>' +
           '</button>' +
-          '<button class="cards" type="button" data-act="card" data-i="' + i + '"' + tab + ' aria-label="' + esc(t.name) + ' 엽서 앞뒷면 자세히 보기">' +
-            '<span class="cards-tag">엽서</span>' +
-            '<img class="card card-back" src="' + cardImg(t, 'back', true) + '" alt="" loading="lazy" decoding="async">' +
-            '<img class="card card-front" src="' + cardImg(t, 'front', true) + '" alt="" loading="lazy" decoding="async">' +
+          '<button class="cards" type="button" data-act="card" data-i="' + i + '"' + tab + '>' +
+            '<span class="cards-tag"></span>' +
+            '<img class="card card-back" src="' + cardImg(team, 'back', true) + '" alt="" loading="lazy" decoding="async">' +
+            '<img class="card card-front" src="' + cardImg(team, 'front', true) + '" alt="" loading="lazy" decoding="async">' +
             '<span class="card-stand"></span>' +
           '</button>' +
         '</div>' +
@@ -88,17 +123,80 @@
   var N = T.length, SETS = 3;
   var rows = '';
   for (var s = 0; s < SETS; s++) {
-    rows += T.map(function (t, i) { return boothHTML(t, i, s * N + i, s !== 1); }).join('');
+    rows += T.map(function (team, i) { return boothHTML(team, i, s * N + i, s !== 1); }).join('');
   }
   track.innerHTML = rows;
 
   function wallSet(hidden) {
-    return '<div class="wall-set"' + (hidden ? ' aria-hidden="true"' : '') + '>' + T.map(function (t) {
-      return '<a class="wall-item" href="#booth-' + t.no + '"' + (hidden ? ' tabindex="-1"' : ' aria-label="' + esc(t.no + ' ' + t.name) + ' 부스로 입장"') + '>' +
-        '<img src="' + posterXs(t) + '" alt="" width="320" height="453" decoding="async"><span>' + t.no + '</span></a>';
+    return '<div class="wall-set"' + (hidden ? ' aria-hidden="true"' : '') + '>' + T.map(function (team, i) {
+      return '<a class="wall-item" href="#booth-' + team.no + '" data-i="' + i + '"' + (hidden ? ' tabindex="-1"' : '') + '>' +
+        '<img src="' + posterXs(team) + '" alt="" width="320" height="453" decoding="async"><span>' + team.no + '</span></a>';
     }).join('') + '</div>';
   }
   $('#wall-track').innerHTML = wallSet(false) + wallSet(true);
+
+  function localizeBooths() {
+    var dir = isRtl() ? 'rtl' : 'ltr';
+    $$('.booth', track).forEach(function (b) {
+      var team = T[+b.getAttribute('data-i')];
+      var kind = linkKind(team);
+      var tag = b.querySelector('.banner-tag');
+      tag.textContent = tagline(team);
+      tag.setAttribute('dir', dir);
+      b.querySelector('.sl-main').textContent = kind === 'instagram' ? tr('screenInsta') : kind ? tr('screenMvp') : 'MVP';
+      b.querySelector('.sl-sub').textContent = kind ? tr('screenTap') : tr('screenSoon');
+      b.querySelector('.cards-tag').textContent = tr('postcard');
+      b.querySelector('.poster-btn').setAttribute('aria-label', tr('posterAria', { name: team.name }));
+      b.querySelector('.monitor').setAttribute('aria-label', tr('monitorAria', { name: team.name }));
+      b.querySelector('.cards').setAttribute('aria-label', tr('cardsAria', { name: team.name }));
+    });
+    $$('.wall-set:not([aria-hidden]) .wall-item').forEach(function (a) {
+      var team = T[+a.getAttribute('data-i')];
+      a.setAttribute('aria-label', tr('enterBooth', { name: team.no + ' ' + team.name }));
+    });
+  }
+
+  function applyLang(code) {
+    lang = langByCode[code] ? code : 'ko';
+    var info = langByCode[lang];
+    var rtl = isRtl();
+    document.documentElement.lang = lang;
+    $$('[data-i18n]').forEach(function (el) {
+      el.textContent = tr(el.getAttribute('data-i18n'));
+      if (rtl) el.setAttribute('dir', 'rtl'); else el.removeAttribute('dir');
+    });
+    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', tr(el.getAttribute('data-i18n-aria'))); });
+    $('#lang-now').textContent = info ? info.native : '한국어';
+    $('#lang-word').hidden = lang === 'en';
+    $('#lang-btn').setAttribute('aria-label', tr('langTitle') + ' · Language: ' + (info ? info.native : ''));
+    $$('#lang-grid .lang-tile').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+    localizeBooths();
+    posterItems = buildPosterItems();
+    singleImages = buildSingleImages();
+  }
+
+  // Language sheet: big tiles, alphabetical by English name, made for fingers.
+  $('#lang-grid').innerHTML = I18N.languages.map(function (l) {
+    return '<button type="button" class="lang-tile" data-lang="' + l.code + '" lang="' + l.code + '"' + (l.dir ? ' dir="' + l.dir + '"' : '') + ' aria-pressed="false">' +
+      '<span class="lt-text"><span class="lt-native">' + esc(l.native) + '</span><span class="lt-en" lang="en" dir="ltr">' + esc(l.english) + '</span></span>' +
+      '<span class="lt-check">' + ICON_CHECK + '</span></button>';
+  }).join('');
+  var langSheet = $('#lang-sheet');
+  $('#lang-btn').addEventListener('click', function () {
+    langSheet.showModal();
+    var on = $('#lang-grid .lang-tile[aria-pressed="true"]');
+    if (on) on.scrollIntoView({ block: 'center' });
+  });
+  $('#lang-grid').addEventListener('click', function (e) {
+    var b = e.target.closest('.lang-tile');
+    if (!b) return;
+    var code = b.getAttribute('data-lang');
+    try { localStorage.setItem(LANG_KEY, code); } catch (err) { /* storage unavailable */ }
+    applyLang(code);
+    setTimeout(function () { langSheet.close(); }, 140);
+  });
 
   /* ---------- hall: booth navigation ---------- */
   var booths = $$('.booth', track);
@@ -255,8 +353,9 @@
     if (reduceMotion || gateBusy || !gate.animate) { mid(); if (afterMid) afterMid(); return; }
     gateBusy = true;
     $('#gate-pill').textContent = kind === 'enter' ? 'ONLINE EXHIBITION' : 'AJOU START';
-    $('#gate-title').textContent = kind === 'enter' ? '온라인 전시장' : '로비';
-    $('#gate-sub').textContent = kind === 'enter' ? '14 BOOTHS · 2026 AJOU FOUNDER FESTA' : '2026 아주 창업인 페스타';
+    $('#gate-title').textContent = kind === 'enter' ? tr('hallTitle') : tr('lobby');
+    $('#gate-sub').textContent = kind === 'enter' ? '14 BOOTHS · 2026 AJOU FOUNDER FESTA' : '2026 AJOU FOUNDER FESTA';
+    $('#gate-title').setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
     gate.hidden = false;
     var shut = 'cubic-bezier(.7,0,.3,1)', open = 'cubic-bezier(.2,.75,.2,1)';
     var closing = [
@@ -352,6 +451,7 @@
     else { location.hash = '#lobby'; }
   });
 
+  applyLang(pickInitialLang());
   route(true);
 
   /* ---------- dialogs: shared ---------- */
@@ -388,12 +488,18 @@
   var V = { items: [], index: 0, s: 1, x: 0, y: 0, fitW: 0, fitH: 0, left: 0, top: 0, natW: 1, natH: 1, token: 0 };
   var MAX_S = 6;
 
-  var posterItems = T.map(function (t) {
-    return { sm: posterSm(t), lg: posterLg(t), kicker: 'BOOTH ' + t.no + ' · 포스터', title: displayName(t), alt: t.posterAlt };
-  });
-  var singleImages = {
-    festa: [{ sm: 'assets/img/festa-poster.jpg', lg: 'assets/img/festa-poster.jpg', kicker: 'AJOU START · 포스터', title: '2026 아주 창업인 페스타', alt: '2026 아주 창업인 페스타 with START 포스터' }]
-  };
+  function buildPosterItems() {
+    return T.map(function (t) {
+      return { sm: posterSm(t), lg: posterLg(t), kicker: 'BOOTH ' + t.no + ' · ' + tr('poster'), title: displayName(t), alt: t.posterAlt };
+    });
+  }
+  function buildSingleImages() {
+    return {
+      festa: [{ sm: 'assets/img/festa-poster.jpg', lg: 'assets/img/festa-poster.jpg', kicker: 'AJOU START · ' + tr('poster'), title: '2026 아주 창업인 페스타', alt: '2026 아주 창업인 페스타 with START 포스터' }]
+    };
+  }
+  var posterItems = buildPosterItems();
+  var singleImages = buildSingleImages();
   $$('[data-open-image]').forEach(function (b) {
     b.addEventListener('click', function () { openViewer(singleImages[b.getAttribute('data-open-image')], 0); });
   });
@@ -578,7 +684,7 @@
       qr.make();
       var n = qr.getModuleCount(), d = '';
       for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
-      return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" role="img" aria-label="' + esc(label) + ' QR 코드" shape-rendering="crispEdges"><path d="' + d + '" fill="#1A1009"></path></svg>';
+      return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" role="img" aria-label="' + esc(label) + ' QR" shape-rendering="crispEdges"><path d="' + d + '" fill="#1A1009"></path></svg>';
     } catch (err) { return null; }
   }
   function openMvp(i) {
@@ -586,28 +692,27 @@
     var box = $('#mvp-qr'), help = $('#mvp-help'), url = $('#mvp-url'), actions = $('#mvp-actions'), open = $('#mvp-open');
     $('#mvp-kicker').textContent = 'BOOTH ' + t.no + ' · ' + (kind === 'instagram' ? 'INSTAGRAM' : 'MVP');
     $('#mvp-title').textContent = displayName(t);
-    $('#mvp-copy').textContent = '링크 복사';
+    $('#mvp-copy').textContent = tr('copy');
     if (kind) {
       mvpUrl = t.link.url;
       var svg = qrSvg(mvpUrl, t.name);
       box.classList.remove('is-empty');
-      box.innerHTML = svg || '<div class="qr-empty">' + ICON_QR + '<span>QR을 불러오지 못했어요.<br>아래 버튼으로 바로 열어 보세요.</span></div>';
-      help.textContent = (kind === 'instagram'
-        ? '휴대폰 카메라로 QR을 비추면 인스타그램으로 이동해요.'
-        : '휴대폰 카메라로 QR을 비추면 바로 체험할 수 있어요.') + (t.link.note ? ' ' + t.link.note + '.' : '');
+      box.innerHTML = svg || '<div class="qr-empty">' + ICON_QR + '<span>' + esc(tr('qrFail')) + '</span></div>';
+      help.textContent = tr(kind === 'instagram' ? 'instaHelp' : 'mvpHelp') + (t.link.note ? ' ' + tr(t.link.note) : '');
       url.textContent = prettyUrl(mvpUrl);
       url.hidden = false;
       open.href = mvpUrl;
-      open.textContent = kind === 'instagram' ? '인스타그램 열기' : '바로 열기';
+      open.textContent = tr(kind === 'instagram' ? 'openInsta' : 'open');
       actions.hidden = false;
     } else {
       mvpUrl = '';
       box.classList.add('is-empty');
-      box.innerHTML = '<div class="qr-empty">' + ICON_MONITOR + '<span>MVP 링크 준비 중</span></div>';
-      help.textContent = '이 팀의 온라인 체험 링크는 아직 등록되지 않았어요. 포스터와 엽서로 서비스를 살펴보세요.';
+      box.innerHTML = '<div class="qr-empty">' + ICON_MONITOR + '<span>' + esc(tr('noLinkBadge')) + '</span></div>';
+      help.textContent = tr('noLink');
       url.hidden = true;
       actions.hidden = true;
     }
+    help.setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
     mvp.showModal();
   }
   $('#mvp-copy').addEventListener('click', function () {
@@ -618,12 +723,12 @@
       var sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
-      btn.textContent = '주소를 선택했어요';
+      btn.textContent = tr('selected');
     }
     try {
-      navigator.clipboard.writeText(mvpUrl).then(function () { btn.textContent = '복사했어요'; }, selectText);
+      navigator.clipboard.writeText(mvpUrl).then(function () { btn.textContent = tr('copied'); }, selectText);
     } catch (err) { selectText(); }
-    setTimeout(function () { btn.textContent = '링크 복사'; }, 2200);
+    setTimeout(function () { btn.textContent = tr('copy'); }, 2200);
   });
 
   /* ---------- postcard ---------- */
@@ -634,18 +739,18 @@
   function setSide(side) {
     pc.side = side;
     flip.classList.toggle('is-back', side === 'back');
-    flip.setAttribute('aria-label', side === 'back' ? '엽서 앞면으로 뒤집기' : '엽서 뒷면으로 뒤집기');
+    flip.setAttribute('aria-label', tr('flipAria'));
     $$('.seg button', postcard).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-side') === side ? 'true' : 'false'); });
   }
   function openCard(i) {
     var t = T[i];
     pc.i = i;
-    $('#pc-kicker').textContent = 'BOOTH ' + t.no + ' · 엽서';
+    $('#pc-kicker').textContent = 'BOOTH ' + t.no + ' · ' + tr('postcard');
     $('#pc-title').textContent = displayName(t);
     pcFront.src = cardImg(t, 'front');
-    pcFront.alt = t.name + ' 엽서 앞면';
+    pcFront.alt = t.name + ' · ' + tr('postcard') + ' · ' + tr('front');
     pcBack.src = cardImg(t, 'back');
-    pcBack.alt = t.name + ' 엽서 뒷면';
+    pcBack.alt = t.name + ' · ' + tr('postcard') + ' · ' + tr('back');
     flip.style.setProperty('--card-ratio', cardRatio(t));
     setSide('front');
     postcard.showModal();
@@ -657,8 +762,8 @@
   $('#pc-zoom').addEventListener('click', function () {
     var t = T[pc.i];
     openViewer([
-      { sm: cardImg(t, 'front'), lg: cardImg(t, 'front'), kicker: 'BOOTH ' + t.no + ' · 엽서 앞면', title: displayName(t), alt: t.name + ' 엽서 앞면' },
-      { sm: cardImg(t, 'back'), lg: cardImg(t, 'back'), kicker: 'BOOTH ' + t.no + ' · 엽서 뒷면', title: displayName(t), alt: t.name + ' 엽서 뒷면' }
+      { sm: cardImg(t, 'front'), lg: cardImg(t, 'front'), kicker: 'BOOTH ' + t.no + ' · ' + tr('postcard') + ' · ' + tr('front'), title: displayName(t), alt: t.name + ' · ' + tr('front') },
+      { sm: cardImg(t, 'back'), lg: cardImg(t, 'back'), kicker: 'BOOTH ' + t.no + ' · ' + tr('postcard') + ' · ' + tr('back'), title: displayName(t), alt: t.name + ' · ' + tr('back') }
     ], pc.side === 'front' ? 0 : 1);
   });
 })();

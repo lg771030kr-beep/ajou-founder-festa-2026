@@ -7,7 +7,7 @@
           아직 MVP 주소가 없는 팀은 null 로 두면 "준비 중" 화면이 뜹니다.
           주소가 생기면 { url: 'https://…' } 만 넣으면 QR이 자동으로 만들어져요.
           kind  : 'mvp'(기본) 또는 'instagram'
-          note  : 링크 아래에 덧붙일 짧은 안내 (선택)
+          note  : 안내 문구에 덧붙일 말 (선택). js/i18n.js 의 문구 이름을 적어요. 예: 'pcNote'
   card  : 엽서 비율. 기본 100×148mm, 일부 팀은 100×150mm
 */
 window.FESTA = {
@@ -81,7 +81,7 @@ window.FESTA = {
       no: '10', slug: 'mureumgil', name: '물음길', sub: '', owner: '이태진', sky: 'night',
       tagline: 'AI 역사 지도 학습 서비스 : 역사를 공부하는 학생들의 자료 탐색 불편 해소',
       posterAlt: '물음길 AI 역사 지도 학습 서비스 포스터',
-      link: { url: 'https://www.mapandanswer.com', note: 'PC에서 체험하기 좋은 서비스예요' }
+      link: { url: 'https://www.mapandanswer.com', note: 'pcNote' }
     },
     {
       no: '11', slug: 'shopinkorea', name: '샵코', sub: 'SHOP IN KOREA', owner: '임지호', sky: 'night',
