@@ -40,29 +40,32 @@
       '</div>';
   }
 
-  function boothHTML(t, i) {
+  function boothHTML(t, i, pos, clone) {
     var kind = linkKind(t);
     var screen = kind === 'instagram' ? ['인스타그램 QR', '눌러서 보기']
       : kind ? ['MVP 체험 QR', '눌러서 보기']
       : ['MVP', '링크 준비 중'];
     var monitorLabel = kind === 'instagram' ? '인스타그램 QR 보기' : kind ? 'MVP 체험 QR 보기' : 'MVP 안내 보기';
-    return '<article class="booth" id="b-' + t.no + '" data-i="' + i + '" aria-labelledby="b-' + t.no + '-name" style="--card-ratio:' + cardRatio(t) + '">' +
+    // Copies on either side of the real row make the hall loop; they stay out of the tab order.
+    var tab = clone ? ' tabindex="-1"' : '';
+    var attrs = clone ? ' aria-hidden="true"' : ' id="b-' + t.no + '" aria-labelledby="b-' + t.no + '-name"';
+    return '<article class="booth"' + attrs + ' data-i="' + i + '" data-pos="' + pos + '" style="--card-ratio:' + cardRatio(t) + '">' +
       '<div class="board">' +
         bannerHTML(t) +
-        '<button class="poster-btn" type="button" data-act="poster" data-i="' + i + '" aria-label="' + esc(t.name) + ' 포스터 크게 보기">' +
+        '<button class="poster-btn" type="button" data-act="poster" data-i="' + i + '"' + tab + ' aria-label="' + esc(t.name) + ' 포스터 크게 보기">' +
           '<img src="' + posterSm(t) + '" alt="' + esc(t.posterAlt) + '" width="800" height="1133" loading="lazy" decoding="async">' +
           '<span class="zoom-badge">' + ICON_ZOOM + '</span>' +
         '</button>' +
       '</div>' +
       '<div class="desk">' +
         '<div class="desk-items">' +
-          '<button class="monitor" type="button" data-act="mvp" data-i="' + i + '" aria-label="' + esc(t.name) + ' 모니터, ' + monitorLabel + '">' +
+          '<button class="monitor" type="button" data-act="mvp" data-i="' + i + '"' + tab + ' aria-label="' + esc(t.name) + ' 모니터, ' + monitorLabel + '">' +
             '<span class="monitor-screen"><img src="' + posterSm(t) + '" alt="" loading="lazy" decoding="async">' +
               '<span class="screen-label">' + ICON_QR + '<span>' + screen[0] + '</span><small>' + screen[1] + '</small></span>' +
               '<span class="tap-dot"></span></span>' +
             '<span class="monitor-neck"></span><span class="monitor-base"></span>' +
           '</button>' +
-          '<button class="cards" type="button" data-act="card" data-i="' + i + '" aria-label="' + esc(t.name) + ' 엽서 앞뒷면 자세히 보기">' +
+          '<button class="cards" type="button" data-act="card" data-i="' + i + '"' + tab + ' aria-label="' + esc(t.name) + ' 엽서 앞뒷면 자세히 보기">' +
             '<span class="cards-tag">엽서</span>' +
             '<img class="card card-back" src="' + cardImg(t, 'back', true) + '" alt="" loading="lazy" decoding="async">' +
             '<img class="card card-front" src="' + cardImg(t, 'front', true) + '" alt="" loading="lazy" decoding="async">' +
@@ -73,7 +76,7 @@
         '<div class="desk-skirt" aria-hidden="true"><span>BOOTH</span><strong>' + t.no + '</strong></div>' +
       '</div>' +
       '<div class="booth-cap">' +
-        '<h3 id="b-' + t.no + '-name"><span class="cap-no">' + t.no + '</span><span class="cap-name">' + esc(t.name) + '</span>' +
+        '<h3' + (clone ? '' : ' id="b-' + t.no + '-name"') + '><span class="cap-no">' + t.no + '</span><span class="cap-name">' + esc(t.name) + '</span>' +
           (t.sub ? '<span class="cap-sub">' + esc(t.sub) + '</span>' : '') + '</h3>' +
         '<p class="cap-line"><b>' + esc(t.owner) + '</b> · ' + esc(t.tagline) + '</p>' +
       '</div>' +
@@ -86,7 +89,14 @@
   var stage = $('#hall-stage');
   var hallEl = $('#screen-hall');
 
-  track.innerHTML = T.map(boothHTML).join('');
+  // Three copies of the row: [copy][real][copy]. The view always settles back on the real
+  // middle row, so swiping past booth 14 lands on 01 and past 01 lands on 14.
+  var N = T.length, SETS = 3;
+  var rows = '';
+  for (var s = 0; s < SETS; s++) {
+    rows += T.map(function (t, i) { return boothHTML(t, i, s * N + i, s !== 1); }).join('');
+  }
+  track.innerHTML = rows;
   index.innerHTML = T.map(function (t, i) {
     return '<a href="#booth-' + t.no + '" data-goto="' + i + '"><span>' + t.no + '</span>' + esc(t.name) + '</a>';
   }).join('');
@@ -125,48 +135,89 @@
       index.scrollTo({ left: Math.max(0, chip.offsetLeft - (index.clientWidth - chip.offsetWidth) / 2), behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   }
-  function updateArrows() {
-    var max = track.scrollWidth - track.clientWidth;
-    prevBtn.disabled = track.scrollLeft <= 4;
-    nextBtn.disabled = track.scrollLeft >= max - 4;
-  }
-  function nearest() {
+  function updateArrows() { /* the row loops, so both arrows always work */ }
+  var currentPos = -1;
+  function teamOf(pos) { return ((pos % N) + N) % N; }
+  function nearestPos() {
     var c = track.scrollLeft + track.clientWidth / 2;
     var best = 0, bd = Infinity;
-    booths.forEach(function (b, i) {
+    booths.forEach(function (b, p) {
       var d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - c);
-      if (d < bd) { bd = d; best = i; }
+      if (d < bd) { bd = d; best = p; }
     });
     return best;
   }
+  function jumpTo(left) {
+    // 'auto' would follow the CSS smooth scrolling, so switch it off for a real jump.
+    track.style.scrollBehavior = 'auto';
+    track.scrollLeft = left;
+    track.style.scrollBehavior = '';
+  }
+  function scrollToPos(pos, instant) {
+    pos = clamp(pos, 0, booths.length - 1);
+    var b = booths[pos];
+    var left = b.offsetLeft - (track.clientWidth - b.offsetWidth) / 2;
+    if (instant || reduceMotion) jumpTo(left);
+    else track.scrollTo({ left: left, behavior: 'smooth' });
+    currentPos = pos;
+    return pos;
+  }
+  // Once the row stops moving, swap a copy in view for the same booth in the real row.
+  var touching = false, idleTimer = null;
+  function recenter() {
+    if (touching) { scheduleRecenter(); return; }
+    var p = nearestPos();
+    if (p >= N && p < 2 * N) return;
+    var np = p < N ? p + N : p - N;
+    jumpTo(track.scrollLeft + booths[np].offsetLeft - booths[p].offsetLeft);
+    currentPos = np;
+  }
+  function scheduleRecenter() { clearTimeout(idleTimer); idleTimer = setTimeout(recenter, 180); }
+  track.addEventListener('touchstart', function () { touching = true; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (ev) {
+    track.addEventListener(ev, function () { touching = false; scheduleRecenter(); }, { passive: true });
+  });
+  if ('onscrollend' in window) track.addEventListener('scrollend', function () { if (!touching) recenter(); });
+
   var ticking = false;
   track.addEventListener('scroll', function () {
+    scheduleRecenter();
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(function () { ticking = false; setCurrent(nearest()); updateArrows(); });
+    requestAnimationFrame(function () {
+      ticking = false;
+      currentPos = nearestPos();
+      setCurrent(teamOf(currentPos));
+    });
   }, { passive: true });
 
   function setHash(h) {
     try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) { /* ignore */ }
   }
+  // Show team i. A smooth move takes the copy of that booth closest to where the view is,
+  // so 14 → 01 goes one step right instead of thirteen steps left.
   function goToBooth(i, opts) {
     opts = opts || {};
-    i = clamp(i, 0, booths.length - 1);
-    var b = booths[i];
-    var left = b.offsetLeft - (track.clientWidth - b.offsetWidth) / 2;
-    if (opts.instant || reduceMotion) {
-      // 'auto' would follow the CSS smooth scrolling, so switch it off for a real jump.
-      track.style.scrollBehavior = 'auto';
-      track.scrollLeft = left;
-      track.style.scrollBehavior = '';
-    } else {
-      track.scrollTo({ left: left, behavior: 'smooth' });
+    i = teamOf(i);
+    var pos = N + i;
+    if (!opts.instant && currentPos >= 0) {
+      var bd = Infinity;
+      for (var s = 0; s < SETS; s++) {
+        var p = s * N + i, d = Math.abs(p - currentPos);
+        if (d < bd) { bd = d; pos = p; }
+      }
     }
+    scrollToPos(pos, opts.instant);
     setCurrent(i);
     if (!opts.keepHash && currentScreen === 'hall') setHash('#booth-' + T[i].no);
   }
-  prevBtn.addEventListener('click', function () { goToBooth(nearest() - 1); });
-  nextBtn.addEventListener('click', function () { goToBooth(nearest() + 1); });
+  function step(d) {
+    var p = scrollToPos(nearestPos() + d);
+    setCurrent(teamOf(p));
+    if (currentScreen === 'hall') setHash('#booth-' + T[teamOf(p)].no);
+  }
+  prevBtn.addEventListener('click', function () { step(-1); });
+  nextBtn.addEventListener('click', function () { step(1); });
 
   // Fit one whole booth (board, desk, caption) into the space the hall has.
   function sizeHall() {
@@ -191,7 +242,7 @@
 
   function lightsOn() {
     if (reduceMotion) return;
-    booths.forEach(function (b, k) { b.style.setProperty('--k', Math.abs(k - currentBooth)); });
+    booths.forEach(function (b, k) { b.style.setProperty('--k', Math.min(8, Math.abs(k - currentPos))); });
     hallEl.classList.remove('is-entering');
     void hallEl.offsetWidth;
     hallEl.classList.add('is-entering');
