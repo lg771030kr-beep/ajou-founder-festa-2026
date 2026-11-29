@@ -145,9 +145,19 @@
     i = clamp(i, 0, booths.length - 1);
     var b = booths[i];
     var left = b.offsetLeft - (track.clientWidth - b.offsetWidth) / 2;
-    var behavior = opts.instant || reduceMotion ? 'auto' : 'smooth';
-    track.scrollTo({ left: left, behavior: behavior });
-    if (opts.page) hall.scrollIntoView({ behavior: behavior, block: 'start' });
+    if (opts.instant || reduceMotion) {
+      // 'auto' would follow the CSS scroll-behavior (smooth), so switch it off for a real jump.
+      var root = document.documentElement;
+      track.style.scrollBehavior = 'auto';
+      root.style.scrollBehavior = 'auto';
+      track.scrollLeft = left;
+      if (opts.page) hall.scrollIntoView({ block: 'start' });
+      track.style.scrollBehavior = '';
+      root.style.scrollBehavior = '';
+    } else {
+      track.scrollTo({ left: left, behavior: 'smooth' });
+      if (opts.page) hall.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     setCurrent(i);
     if (!opts.keepHash) {
       try { history.replaceState(null, '', '#booth-' + T[i].no); } catch (e) { /* ignore */ }

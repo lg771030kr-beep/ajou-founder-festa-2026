@@ -464,6 +464,7 @@ section[id] { scroll-margin-top: 64px; }
   flex-direction: column;
   align-items: center;
   scroll-snap-align: center;
+  scroll-margin-top: 112px;
 }
 .booth::before {
   content: "";
