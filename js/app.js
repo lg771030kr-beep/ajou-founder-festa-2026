@@ -19,7 +19,7 @@
   function cardImg(t, side, small) { return 'assets/cards/' + t.slug + '-' + side + (small ? '-sm' : '') + '.jpg'; }
   function cardRatio(t) { return t.card ? t.card[0] + ' / ' + t.card[1] : '100 / 148'; }
   function linkKind(t) { return t.link && t.link.url ? (t.link.kind || 'mvp') : null; }
-  function prettyUrl(u) { return u.replace(/^https?:\/\//, '').replace(/\/$/, ''); }
+  function prettyUrl(u) { return u.replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/$/, ''); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -488,7 +488,9 @@
   var OVL = { geo: null, tr: {} };
   var showOriginal = false;
   // rough glyph width per script, in em, to size the text so it fits its box
-  var GLYPH = { 'zh-Hans': 1, 'zh-Hant': 1, ja: 1, th: 0.6, km: 0.66, my: 0.72, ar: 0.52, fa: 0.52, ur: 0.52, hi: 0.62, ne: 0.62, bn: 0.62 };
+  var GLYPH = { 'zh-Hans': 1.08, 'zh-Hant': 1.08, ja: 1.08, th: 0.6, km: 0.66, my: 0.72, ar: 0.6, fa: 0.6, ur: 0.6, hi: 0.62, ne: 0.62, bn: 0.62 };
+  // scripts written without spaces between words can wrap anywhere
+  var NO_SPACES = { 'zh-Hans': 1, 'zh-Hant': 1, ja: 1, th: 1, km: 1, my: 1 };
   function loadJSON(url) {
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
@@ -507,9 +509,16 @@
       var text = words[n];
       if (!text) return '';
       var bw = b[2] * 100, bh = b[3] * g.a * 100;          // box size in cqw (percent of image width)
-      var fit = Math.sqrt((bw * bh) / (Math.max(1, text.length) * em * 1.22)) * 0.9;
+      var fit = Math.sqrt((bw * bh) / (Math.max(1, text.length) * em * 1.22)) * 0.86;
+      if (!NO_SPACES[lang]) {
+        // a single word must fit on one line, or it would break mid-word
+        var longest = text.split(/\s+/).reduce(function (m, w) { return Math.max(m, w.length); }, 1);
+        fit = Math.min(fit, (bw * 0.94) / (longest * em * 1.08));
+      }
+      var one = bh < b[4] * 1.9;                           // the original was a single line
+      if (one) fit = (bw * 0.95) / (Math.max(1, text.length) * em);
       var fs = Math.max(0.5, Math.min(fit, b[4]));
-      return '<b' + dir + (b[5] ? ' class="c"' : '') + ' style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + bw + '%;height:' + (b[3] * 100) +
+      return '<b' + dir + ' class="' + (b[5] ? 'c' : '') + (one ? ' one' : '') + '" style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + bw + '%;height:' + (b[3] * 100) +
         '%;font-size:' + fs.toFixed(2) + 'cqw;background:' + b[6] + ';color:' + b[7] + '">' + esc(text) + '</b>';
     }).join('');
   }
@@ -765,7 +774,9 @@
     $('#mvp-copy').textContent = tr('copy');
     if (kind) {
       mvpUrl = t.link.url;
-      var svg = qrSvg(mvpUrl, t.name);
+      var svg = t.link.qr
+        ? '<img src="' + esc(t.link.qr) + '" alt="' + esc(t.name) + ' QR" width="1000" height="1000">'
+        : qrSvg(mvpUrl, t.name);
       box.classList.remove('is-empty');
       box.innerHTML = svg || '<div class="qr-empty">' + ICON_QR + '<span>' + esc(tr('qrFail')) + '</span></div>';
       help.textContent = tr(kind === 'instagram' ? 'instaHelp' : 'mvpHelp') + (t.link.note ? ' ' + tr(t.link.note) : '');

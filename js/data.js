@@ -8,6 +8,8 @@
           주소가 생기면 { url: 'https://…' } 만 넣으면 QR이 자동으로 만들어져요.
           kind  : 'mvp'(기본) 또는 'instagram'
           note  : 안내 문구에 덧붙일 말 (선택). js/i18n.js 의 문구 이름을 적어요. 예: 'pcNote'
+          qr    : 부스에 붙인 QR 이미지 (선택, assets/qr/). 없으면 url로 QR을 만들어 보여줘요.
+  QR 이미지와 주소 출처: booth-qr/qr_manifest.json (2026 아주 창업인 페스타 부스 MVP QR)
   card  : 엽서 비율. 기본 100×148mm, 일부 팀은 100×150mm
 */
 window.FESTA = {
@@ -33,31 +35,31 @@ window.FESTA = {
       no: '02', slug: 'projectreader', name: 'PROJECT READER', sub: '프로젝트 리더', owner: '김태헌', sky: 'night',
       tagline: 'AI 증빙서류 검토 서비스 : 지원사업 담당자들의 업무 비효율 해소',
       posterAlt: 'PROJECT READER 포스터: 증빙은 한곳에. 검토는 한눈에.',
-      link: null
+      link: { url: 'https://project-reader-postcard.forgivingdart5.chatgpt.site', qr: 'assets/qr/projectreader.png' }
     },
     {
       no: '03', slug: 'seatmate', name: '좌석 메이트', sub: '', owner: '신승훈', sky: 'night',
       tagline: '관람객 간 자율적인 좌석 교환을 지원하는 좌석 매칭 플랫폼',
       posterAlt: '좌석 메이트 포스터: 관람객 좌석 교환 플랫폼 소개',
-      link: null
+      link: { url: 'https://qrfy.io/N_5gLewx2y', qr: 'assets/qr/seatmate.png' }
     },
     {
       no: '04', slug: 'sorieum', name: '소리이음', sub: '', owner: '신영초', sky: 'night',
       tagline: '시니어의 목소리로 세상과 이어지다',
       posterAlt: '소리이음 포스터: 대화하는 두 어르신과 새싹 캐릭터',
-      link: null, card: [100, 150]
+      link: { url: 'https://radi-beta-production.up.railway.app/signin?next=%2F%23%2Fradi', qr: 'assets/qr/sorieum.png' }, card: [100, 150]
     },
     {
       no: '05', slug: 'proteinfact', name: 'ProteinFact', sub: '프로틴팩트', owner: '유도희', sky: 'day',
       tagline: '성분표를 몰라도, 나에게 맞는 단백질을 고르는 서비스',
       posterAlt: 'ProteinFact 포스터: 수많은 단백질 제품 중 나에게 맞는 것만 골라 드려요',
-      link: { url: 'https://proteinfact.vercel.app' }
+      link: { url: 'https://proteinfact.vercel.app', qr: 'assets/qr/proteinfact.png' }
     },
     {
       no: '06', slug: 'exstack', name: '경험스택', sub: '', owner: '이건호', sky: 'day',
       tagline: '취업을 위한 파일첨부 AI대화로 끝내는 경험정리',
       posterAlt: '경험스택 포스터: 취준생의 네 컷 사진과 흩어진 경험, 이제 하나씩 쌓아 저장해요',
-      link: { url: 'https://app.exstack.kocolabs.kr' }
+      link: { url: 'https://app.exstack.kocolabs.kr/', qr: 'assets/qr/exstack.png' }
     },
     {
       no: '07', slug: 'lumi', name: 'Lumi', sub: '루미', owner: '이상준', sky: 'night',
@@ -69,25 +71,25 @@ window.FESTA = {
       no: '08', slug: 'aubeanous', name: 'Aube à Nous', sub: '오브 아 누', owner: '이서연', sky: 'day',
       tagline: '모바일 청첩장 : 입력만 하면 완성되는 우리만의 초대장',
       posterAlt: 'Aube à Nous 모바일 청첩장 포스터',
-      link: null
+      link: { url: 'https://aubeanousforajou.netlify.app', qr: 'assets/qr/aubeanous.png' }
     },
     {
       no: '09', slug: 'poiema', name: 'POIEMA', sub: '포이에마', owner: '이유건', sky: 'night',
       tagline: '사진 한 장으로 받는 점수와 3문장 가이드',
       posterAlt: 'POIEMA 포스터: 내 구도는 몇 점일까? 사진 구도 점수 85점 예시 화면',
-      link: null
+      link: { url: 'https://m.site.naver.com/2m0Z7', qr: 'assets/qr/poiema.png' }
     },
     {
       no: '10', slug: 'mureumgil', name: '물음길', sub: '', owner: '이태진', sky: 'night',
       tagline: 'AI 역사 지도 학습 서비스 : 역사를 공부하는 학생들의 자료 탐색 불편 해소',
       posterAlt: '물음길 AI 역사 지도 학습 서비스 포스터',
-      link: { url: 'https://www.mapandanswer.com', note: 'pcNote' }
+      link: { url: 'https://www.mapandanswer.com', note: 'pcNote', qr: 'assets/qr/mureumgil.png' }
     },
     {
       no: '11', slug: 'shopinkorea', name: '샵코', sub: 'SHOP IN KOREA', owner: '임지호', sky: 'night',
       tagline: '외국인 학생의 쇼핑 장벽 해소 : 본인인증 부담을 줄인 한국 온라인 쇼핑 플랫폼',
       posterAlt: '샵코 포스터: 외국인등록증 없이도, 한국 쇼핑을 내 손으로.',
-      link: null
+      link: { url: 'https://m.site.naver.com/2lvft', qr: 'assets/qr/shopinkorea.png' }
     },
     {
       no: '12', slug: 'ildan', name: '일단', sub: 'ILDAN', owner: '장민서', sky: 'day',
@@ -105,7 +107,7 @@ window.FESTA = {
       no: '14', slug: 'localbridge', name: 'Local Bridge', sub: '로컬 브릿지', owner: 'Team EQ Labs', sky: 'day',
       tagline: 'AI 기반 외국인 노동자 정보제공 : 노동권익 보호 플랫폼',
       posterAlt: 'Local Bridge 포스터: AI 기반 외국인 노동자 정보제공 및 노동권익 보호 플랫폼',
-      link: { url: 'https://google-ajou-capstonedesign.github.io/Local_Bridge_Frontend/' }
+      link: { url: 'https://google-ajou-capstonedesign.github.io/Local_Bridge_Frontend/', qr: 'assets/qr/localbridge.png' }
     }
   ]
 };
