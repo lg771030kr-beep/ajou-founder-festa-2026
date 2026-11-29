@@ -55,11 +55,7 @@
         </button>
       </div>
       <div class="wall">
-        <div class="wall-head">
-          <span>14 BOOTHS · 포스터를 눌러 바로 입장</span>
-          <button type="button" class="wall-all" data-open-teams>전체 부스</button>
-        </div>
-        <div class="wall-viewport" id="wall-viewport">
+        <div class="wall-viewport" id="wall-viewport" aria-label="부스 포스터. 누르면 그 부스로 입장해요.">
           <div class="wall-track" id="wall-track"></div>
         </div>
       </div>
@@ -106,18 +102,6 @@
     <small id="gate-sub">14 BOOTHS · 2026 AJOU FOUNDER FESTA</small>
   </div>
 </div>
-
-<!-- All booths -->
-<dialog class="sheet teams-sheet" id="teams" aria-labelledby="teams-title">
-  <div class="pc-head">
-    <div>
-      <p class="kicker">14 BOOTHS</p>
-      <h2 class="pc-title" id="teams-title">전체 부스</h2>
-    </div>
-    <button type="button" class="icon-btn icon-btn-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-  </div>
-  <ol class="teams-grid" id="teams-grid"></ol>
-</dialog>
 
 <!-- Poster / image viewer -->
 <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">

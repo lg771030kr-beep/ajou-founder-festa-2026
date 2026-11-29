@@ -100,15 +100,8 @@
   }
   $('#wall-track').innerHTML = wallSet(false) + wallSet(true);
 
-  $('#teams-grid').innerHTML = T.map(function (t, i) {
-    return '<li><a href="#booth-' + t.no + '" data-team="' + i + '">' +
-      '<img src="' + posterXs(t) + '" alt="" width="320" height="453" loading="lazy" decoding="async">' +
-      '<span class="tg-line"><span class="tg-no">' + t.no + '</span><span>' + esc(t.name) + '</span></span></a></li>';
-  }).join('');
-
   /* ---------- hall: booth navigation ---------- */
   var booths = $$('.booth', track);
-  var teamLinks = $$('#teams-grid a');
   var prevBtn = $('#hall-prev');
   var nextBtn = $('#hall-next');
   var currentBooth = -1;
@@ -116,7 +109,6 @@
   function setCurrent(i) {
     if (i === currentBooth) return;
     currentBooth = i;
-    teamLinks.forEach(function (c, k) { c.setAttribute('aria-current', k === i ? 'true' : 'false'); });
   }
   function updateArrows() { /* the row loops, so both arrows always work */ }
   var currentPos = -1;
@@ -347,14 +339,6 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]');
     if (!a) return;
-    if (a.hasAttribute('data-team')) {           // the all-booths sheet
-      e.preventDefault();
-      var i = +a.getAttribute('data-team');
-      $('#teams').close();
-      if (currentScreen === 'hall') goToBooth(i);
-      else navigate('#booth-' + T[i].no);
-      return;
-    }
     var h = a.getAttribute('href');
     if (/^#(lobby|hall|booth-\d{2})$/.test(h) && inFrame) {
       e.preventDefault();
@@ -366,10 +350,6 @@
     if (enteredByPush) { history.back(); return; }
     if (inFrame) { setHash(''); route(false); }
     else { location.hash = '#lobby'; }
-  });
-
-  $$('[data-open-teams]').forEach(function (b) {
-    b.addEventListener('click', function () { $('#teams').showModal(); });
   });
 
   route(true);
