@@ -48,7 +48,7 @@
     var monitorLabel = kind === 'instagram' ? '인스타그램 QR 보기' : kind ? 'MVP 체험 QR 보기' : 'MVP 안내 보기';
     // Copies on either side of the real row make the hall loop; they stay out of the tab order.
     var tab = clone ? ' tabindex="-1"' : '';
-    var attrs = clone ? ' aria-hidden="true"' : ' id="b-' + t.no + '" aria-labelledby="b-' + t.no + '-name"';
+    var attrs = clone ? ' aria-hidden="true"' : ' id="b-' + t.no + '" aria-label="' + esc(t.no + ' ' + displayName(t)) + ' 부스"';
     return '<article class="booth"' + attrs + ' data-i="' + i + '" data-pos="' + pos + '" style="--card-ratio:' + cardRatio(t) + '">' +
       '<div class="board">' +
         bannerHTML(t) +
@@ -73,12 +73,7 @@
           '</button>' +
         '</div>' +
         '<div class="desk-top"></div>' +
-        '<div class="desk-skirt" aria-hidden="true"><span>BOOTH</span><strong>' + t.no + '</strong></div>' +
-      '</div>' +
-      '<div class="booth-cap">' +
-        '<h3' + (clone ? '' : ' id="b-' + t.no + '-name"') + '><span class="cap-no">' + t.no + '</span><span class="cap-name">' + esc(t.name) + '</span>' +
-          (t.sub ? '<span class="cap-sub">' + esc(t.sub) + '</span>' : '') + '</h3>' +
-        '<p class="cap-line"><b>' + esc(t.owner) + '</b> · ' + esc(t.tagline) + '</p>' +
+        '<div class="desk-skirt" aria-hidden="true"></div>' +
       '</div>' +
     '</article>';
   }
@@ -116,17 +111,24 @@
   var teamLinks = $$('#teams-grid a');
   var prevBtn = $('#hall-prev');
   var nextBtn = $('#hall-next');
-  var counter = $('#hall-counter');
   var currentBooth = -1;
 
   function setCurrent(i) {
     if (i === currentBooth) return;
     currentBooth = i;
     teamLinks.forEach(function (c, k) { c.setAttribute('aria-current', k === i ? 'true' : 'false'); });
-    counter.textContent = T[i].no + ' / ' + T.length;
   }
   function updateArrows() { /* the row loops, so both arrows always work */ }
   var currentPos = -1;
+  // The booth in the middle stays sharp; the ones beside it are blurred (see .is-center).
+  var centerEl = null;
+  function markCenter(pos) {
+    var el = booths[pos];
+    if (!el || el === centerEl) return;
+    if (centerEl) centerEl.classList.remove('is-center');
+    el.classList.add('is-center');
+    centerEl = el;
+  }
   function teamOf(pos) { return ((pos % N) + N) % N; }
   function nearestPos() {
     var c = track.scrollLeft + track.clientWidth / 2;
@@ -150,6 +152,7 @@
     if (instant || reduceMotion) jumpTo(left);
     else track.scrollTo({ left: left, behavior: 'smooth' });
     currentPos = pos;
+    markCenter(pos);
     return pos;
   }
   // Once the row stops moving, swap a copy in view for the same booth in the real row.
@@ -159,8 +162,13 @@
     var p = nearestPos();
     if (p >= N && p < 2 * N) return;
     var np = p < N ? p + N : p - N;
+    var prevTransition = booths[np].style.transition;
+    booths[np].style.transition = 'none';   // the copy swap must not replay the focus fade
     jumpTo(track.scrollLeft + booths[np].offsetLeft - booths[p].offsetLeft);
     currentPos = np;
+    markCenter(np);
+    void booths[np].offsetWidth;
+    booths[np].style.transition = prevTransition;
   }
   function scheduleRecenter() { clearTimeout(idleTimer); idleTimer = setTimeout(recenter, 180); }
   track.addEventListener('touchstart', function () { touching = true; }, { passive: true });
@@ -177,6 +185,7 @@
     requestAnimationFrame(function () {
       ticking = false;
       currentPos = nearestPos();
+      markCenter(currentPos);
       setCurrent(teamOf(currentPos));
     });
   }, { passive: true });
@@ -209,15 +218,15 @@
   prevBtn.addEventListener('click', function () { step(-1); });
   nextBtn.addEventListener('click', function () { step(1); });
 
-  // Fit one whole booth (board, desk, caption) into the space the hall has.
+  // Fit one whole booth (banner, poster, desk) into the space the hall has, as big as it goes.
   function sizeHall() {
     var W = stage.clientWidth, H = stage.clientHeight;
     if (!W || !H) return;
-    var capEl = booths[0] && booths[0].querySelector('.booth-cap');
-    var cap = (capEl && capEl.offsetHeight) || 64, minPad = 16;
-    var bw = Math.min(380, W * 0.8, (H - minPad - 10 - cap - 10) / 2.305);
+    var minPad = 18, below = 18;
+    // leave room on phones for the blurred neighbours to show at both edges
+    var bw = Math.min(440, W * (W < 600 ? 0.68 : 0.78), (H - minPad - 10 - below) / 2.305);
     bw = Math.max(150, bw);
-    var pad = Math.max(minPad, Math.round((H - (2.305 * bw + 10 + cap + 10)) * 0.42));
+    var pad = Math.max(minPad, Math.round((H - (2.305 * bw + 10 + below)) * 0.5));
     hallEl.style.setProperty('--bw', bw.toFixed(1) + 'px');
     hallEl.style.setProperty('--pad-top', pad + 'px');
   }
@@ -374,6 +383,15 @@
   });
 
   track.addEventListener('click', function (e) {
+    var booth = e.target.closest('.booth');
+    if (booth && !booth.classList.contains('is-center')) {
+      // A blurred side booth comes to the middle first.
+      var p = +booth.getAttribute('data-pos');
+      scrollToPos(p);
+      setCurrent(teamOf(p));
+      if (currentScreen === 'hall') setHash('#booth-' + T[teamOf(p)].no);
+      return;
+    }
     var btn = e.target.closest('[data-act]');
     if (!btn) return;
     var i = +btn.getAttribute('data-i');
