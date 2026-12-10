@@ -1,5 +1,5 @@
 /* Layout: a one-screen app in the festa's dark-brown world. A lobby (title, enter button,
-   a drifting wall of the 17 posters), doors that open into a full-screen hall where booths
+   a drifting wall of the 18 posters), doors that open into a full-screen hall where booths
    stand side by side (banner + A1 poster board, a desk with monitor and postcards).
    No page scrolling: every screen fits the viewport. Single look on purpose. */
 :root {
@@ -673,6 +673,12 @@ h1, h2 { text-wrap: balance; }
 }
 .cards .card-back { left: 4%; transform: rotate(-8deg); }
 .cards .card-front { right: 4%; transform: rotate(6deg); }
+/* landscape pamphlets: wider cards, the back one raised behind the front one */
+.cards.cards-wide .card { width: calc(var(--bw) * 0.25); }
+.cards.cards-wide .card-back { left: 2%; bottom: calc(var(--bw) * 0.125); transform: rotate(-5deg); }
+.cards.cards-wide .card-front { right: 2%; transform: rotate(3deg); }
+.cards.cards-wide:hover .card-back, .cards.cards-wide:focus-visible .card-back { transform: rotate(-8deg) translateY(-6%); }
+.cards.cards-wide:hover .card-front, .cards.cards-wide:focus-visible .card-front { transform: rotate(5deg) translateY(-4%); }
 .cards .card-stand {
   position: absolute;
   left: 2%;

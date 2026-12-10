@@ -18,6 +18,8 @@
   function posterLg(t) { return 'assets/posters/' + t.slug + '.jpg'; }
   function cardImg(t, side, small) { return 'assets/cards/' + t.slug + '-' + side + (small ? '-sm' : '') + '.jpg'; }
   function cardRatio(t) { return t.card ? t.card[0] + ' / ' + t.card[1] : '100 / 148'; }
+  // Landscape pamphlets (wider than tall) sit one above the other on the desk instead of side by side.
+  function cardWide(t) { return !!(t.card && t.card[0] > t.card[1]); }
   // a team's links: `link` (one) or `links` (several, shown as tabs in the QR pop-up)
   function linksOf(t) { return t.links && t.links.length ? t.links : (t.link && t.link.url ? [t.link] : []); }
   function linkKind(t) { var l = linksOf(t)[0]; return l ? (l.kind || 'mvp') : null; }
@@ -110,7 +112,7 @@
               '<span class="tap-dot"></span></span>' +
             '<span class="monitor-neck"></span><span class="monitor-base"></span>' +
           '</button>' +
-          '<button class="cards" type="button" data-act="card" data-i="' + i + '"' + tab + '>' +
+          '<button class="cards' + (cardWide(team) ? ' cards-wide' : '') + '" type="button" data-act="card" data-i="' + i + '"' + tab + '>' +
             '<span class="cards-tag"></span>' +
             '<img class="card card-back" src="' + cardImg(team, 'back', true) + '" alt="" loading="lazy" decoding="async">' +
             '<img class="card card-front" src="' + cardImg(team, 'front', true) + '" alt="" loading="lazy" decoding="async">' +

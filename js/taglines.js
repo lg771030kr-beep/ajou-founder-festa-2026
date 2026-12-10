@@ -322,5 +322,18 @@ window.FESTA_TAGLINES = {
       "es": "Un taller de contenidos que convierte los artículos que encuentras en contenido propio",
       "pt": "Um estúdio de conteúdo que transforma os artigos que você encontra em conteúdo próprio",
       "ru": "Контент-студия, которая превращает найденные статьи в ваш собственный контент"
+  },
+  "clubhouse": {
+      "en": "A club management platform for attendance, schedules, assignments and dues in one place",
+      "zh-Hans": "在一个地方处理考勤、日程、作业和会费的社团运营平台",
+      "zh-Hant": "在一個地方處理出席、行程、作業和會費的社團營運平台",
+      "ja": "出席・予定・課題・会費を一か所で管理するサークル運営プラットフォーム",
+      "vi": "Nền tảng vận hành câu lạc bộ: điểm danh, lịch, bài tập và hội phí ở cùng một nơi",
+      "id": "Platform pengelolaan klub untuk presensi, jadwal, tugas, dan iuran di satu tempat",
+      "fr": "Une plateforme de gestion de club : présences, agenda, devoirs et cotisations au même endroit",
+      "de": "Eine Plattform für Clubs: Anwesenheit, Termine, Aufgaben und Beiträge an einem Ort",
+      "es": "Una plataforma para gestionar clubes: asistencia, agenda, tareas y cuotas en un solo lugar",
+      "pt": "Uma plataforma de gestão de clubes: presença, agenda, tarefas e mensalidades em um só lugar",
+      "ru": "Платформа для клубов: посещаемость, расписание, задания и взносы в одном месте"
   }
 };

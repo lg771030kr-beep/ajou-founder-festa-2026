@@ -152,6 +152,18 @@ window.FESTA = {
         { label: 'examplePage', url: 'https://ajou-founder-festa-2026.vercel.app/snsworker/demo.html' }
       ],
       card: [210, 297]
+    },
+    {
+      no: '18', slug: 'clubhouse', name: '클럽하우스', sub: '', owner: '이건호', sky: 'night',
+      tagline: '출석, 일정, 과제, 회비를 한곳에서 하는 동아리 운영 플랫폼',
+      posterAlt: '클럽하우스 포스터: 아직도 출석 부르세요? QR 한 번이면 끝.',
+      // 랜딩페이지와 예시 버전은 이 사이트 안의 clubhouse/ 폴더에 있어요
+      links: [
+        { label: 'landingPage', url: 'https://ajou-founder-festa-2026.vercel.app/clubhouse/', kind: 'site' },
+        { label: 'examplePage', url: 'https://ajou-founder-festa-2026.vercel.app/clubhouse/demo.html' }
+      ],
+      // 팜플렛이 가로형(16:9)이라 엽서 비율을 가로로 적었어요
+      card: [160, 90]
     }
   ]
 };
