@@ -6,7 +6,7 @@
   link  : 모니터를 눌렀을 때 QR로 보여줄 주소.
           아직 MVP 주소가 없는 팀은 null 로 두면 "준비 중" 화면이 뜹니다.
           주소가 생기면 { url: 'https://…' } 만 넣으면 QR이 자동으로 만들어져요.
-          kind  : 'mvp'(기본) 또는 'instagram'
+          kind  : 'mvp'(기본), 'site'(웹사이트·쇼핑몰) 또는 'instagram'
           note  : 안내 문구에 덧붙일 말 (선택). js/i18n.js 의 문구 이름을 적어요. 예: 'pcNote'
           qr    : 부스에 붙인 QR 이미지 (선택, assets/qr/). 없으면 url로 QR을 만들어 보여줘요.
   links : 링크가 여러 개일 때 link 대신 씁니다. QR 창 위에 탭으로 나와요.
@@ -32,7 +32,10 @@ window.FESTA = {
       no: '01', slug: 'littledetour', name: '리틀디투어', sub: '', owner: '김민정', sky: 'day',
       tagline: '예상치 못한 즐거움을 전하는 디자인 & 잡화 스튜디오',
       posterAlt: 'Little Detour 포스터: 로고와 폰케이스 제품 사진',
-      link: { url: 'https://www.instagram.com/littledetour.co', kind: 'instagram' }
+      links: [
+        { label: 'siteTab', kind: 'site', url: 'https://littledetour.imweb.me/' },
+        { label: 'instaTab', kind: 'instagram', url: 'https://www.instagram.com/littledetour.co' }
+      ]
     },
     {
       no: '02', slug: 'projectreader', name: 'PROJECT READER', sub: '프로젝트 리더', owner: '김태헌', sky: 'night',

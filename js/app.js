@@ -21,6 +21,13 @@
   // a team's links: `link` (one) or `links` (several, shown as tabs in the QR pop-up)
   function linksOf(t) { return t.links && t.links.length ? t.links : (t.link && t.link.url ? [t.link] : []); }
   function linkKind(t) { var l = linksOf(t)[0]; return l ? (l.kind || 'mvp') : null; }
+  // what each kind of link is called: kicker, booth screen, help text, open button (i18n keys)
+  var KINDS = {
+    mvp: { kicker: 'MVP', screen: 'screenMvp', help: 'mvpHelp', open: 'open' },
+    instagram: { kicker: 'INSTAGRAM', screen: 'screenInsta', help: 'instaHelp', open: 'openInsta' },
+    site: { kicker: 'WEBSITE', screen: 'screenSite', help: 'siteHelp', open: 'openSite' }
+  };
+  function kindOf(k) { return KINDS[k] || KINDS.mvp; }
   function prettyUrl(u) { return u.replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/$/, ''); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -146,7 +153,7 @@
       var tag = b.querySelector('.banner-tag');
       tag.textContent = tagline(team);
       tag.setAttribute('dir', dir);
-      b.querySelector('.sl-main').textContent = kind === 'instagram' ? tr('screenInsta') : kind ? tr('screenMvp') : 'MVP';
+      b.querySelector('.sl-main').textContent = kind ? tr(kindOf(kind).screen) : 'MVP';
       b.querySelector('.sl-sub').textContent = kind ? tr('screenTap') : tr('screenSoon');
       b.querySelector('.cards-tag').textContent = tr('postcard');
       b.querySelector('.poster-btn').setAttribute('aria-label', tr('posterAria', { name: team.name }));
@@ -831,22 +838,22 @@
   }
   // one link of a team: QR (tappable), help text, address and buttons
   function showLink(t, l) {
-    var kind = l.kind || 'mvp';
+    var kind = kindOf(l.kind);
     var box = $('#mvp-qr'), help = $('#mvp-help'), url = $('#mvp-url'), actions = $('#mvp-actions'), open = $('#mvp-open');
-    $('#mvp-kicker').textContent = 'BOOTH ' + t.no + ' · ' + (kind === 'instagram' ? 'INSTAGRAM' : 'MVP');
+    $('#mvp-kicker').textContent = 'BOOTH ' + t.no + ' · ' + kind.kicker;
     mvpUrl = l.url;
     var label = displayName(t) + (l.label ? ' · ' + tr(l.label) : '');
     var svg = l.qr
       ? '<img src="' + esc(l.qr) + '" alt="' + esc(label) + ' QR" width="1000" height="1000">'
       : qrSvg(mvpUrl, label);
-    var openLabel = tr(kind === 'instagram' ? 'openInsta' : 'open');
+    var openLabel = tr(kind.open);
     box.classList.remove('is-empty');
     // the QR itself is a link too: visitors on a phone can't scan their own screen
     box.innerHTML = svg
       ? '<a class="qr-link" href="' + esc(mvpUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(openLabel + ' · ' + label) + '">' + svg +
         '<span class="qr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></a>'
       : '<div class="qr-empty">' + ICON_QR + '<span>' + esc(tr('qrFail')) + '</span></div>';
-    help.textContent = tr(kind === 'instagram' ? 'instaHelp' : 'mvpHelp') + (l.note ? ' ' + tr(l.note) : '');
+    help.textContent = tr(kind.help) + (l.note ? ' ' + tr(l.note) : '');
     help.setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
     // let a long address break after a slash, not in the middle of a word
     url.innerHTML = esc(prettyUrl(mvpUrl)).replace(/\//g, '/<wbr>');
