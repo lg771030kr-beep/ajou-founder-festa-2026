@@ -38,7 +38,11 @@ window.FESTA = {
       no: '02', slug: 'projectreader', name: 'PROJECT READER', sub: '프로젝트 리더', owner: '김태헌', sky: 'night',
       tagline: 'AI 증빙서류 검토 서비스 : 지원사업 담당자들의 업무 비효율 해소',
       posterAlt: 'PROJECT READER 포스터: 증빙은 한곳에. 검토는 한눈에.',
-      link: { url: 'https://project-reader-postcard.forgivingdart5.chatgpt.site', qr: 'assets/qr/projectreader.png' }
+      // 랜딩페이지와 부스 MVP(엽서 QR)를 탭으로 보여 줘요
+      links: [
+        { label: 'landingPage', url: 'https://projectreader.kr/', kind: 'site' },
+        { label: 'mvpTab', url: 'https://project-reader-postcard.forgivingdart5.chatgpt.site', qr: 'assets/qr/projectreader.png' }
+      ]
     },
     {
       no: '03', slug: 'seatmate', name: '좌석 메이트', sub: '', owner: '신승훈', sky: 'night',
@@ -115,6 +119,17 @@ window.FESTA = {
       tagline: 'AI 기반 외국인 노동자 정보제공 : 노동권익 보호 플랫폼',
       posterAlt: 'Local Bridge 포스터: AI 기반 외국인 노동자 정보제공 및 노동권익 보호 플랫폼',
       link: { url: 'https://google-ajou-capstonedesign.github.io/Local_Bridge_Frontend/', qr: 'assets/qr/localbridge.png' }
+    },
+    {
+      no: '15', slug: 'igeono', name: '이거노!!! 캘린더', sub: '', owner: '이건호', sky: 'night',
+      tagline: '일정, 할 일, 루틴을 한 장에 모아 보는 일정관리 앱',
+      posterAlt: '이거노!!! 캘린더 포스터: 그래서 오늘, 뭘 하면 되는데? 일정, 할 일, 루틴을 한 장에.',
+      // 랜딩페이지와 체험판은 이 사이트 안의 igeono/ 폴더에 있어요
+      links: [
+        { label: 'landingPage', url: 'https://ajou-founder-festa-2026.vercel.app/igeono/', kind: 'site' },
+        { label: 'examplePage', url: 'https://ajou-founder-festa-2026.vercel.app/igeono/demo.html' }
+      ],
+      card: [210, 297]
     }
   ]
 };

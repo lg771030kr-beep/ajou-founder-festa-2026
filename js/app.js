@@ -129,7 +129,7 @@
   var hallEl = $('#screen-hall');
 
   // Three copies of the row: [copy][real][copy]. The view always settles back on the real
-  // middle row, so swiping past booth 14 lands on 01 and past 01 lands on 14.
+  // middle row, so swiping past the last booth lands on 01 and past 01 lands on the last.
   var N = T.length, SETS = 3;
   var rows = '';
   for (var s = 0; s < SETS; s++) {
@@ -312,7 +312,7 @@
     try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) { /* ignore */ }
   }
   // Show team i. A smooth move takes the copy of that booth closest to where the view is,
-  // so 14 → 01 goes one step right instead of thirteen steps left.
+  // so the last → 01 goes one step right instead of thirteen steps left.
   function goToBooth(i, opts) {
     opts = opts || {};
     i = teamOf(i);
@@ -382,7 +382,7 @@
     gateBusy = true;
     $('#gate-pill').textContent = kind === 'enter' ? 'ONLINE EXHIBITION' : 'AJOU START';
     $('#gate-title').textContent = kind === 'enter' ? tr('hallTitle') : tr('lobby');
-    $('#gate-sub').textContent = kind === 'enter' ? '14 BOOTHS · 2026 AJOU FOUNDER FESTA' : '2026 AJOU FOUNDER FESTA';
+    $('#gate-sub').textContent = kind === 'enter' ? '15 BOOTHS · 2026 AJOU FOUNDER FESTA' : '2026 AJOU FOUNDER FESTA';
     $('#gate-title').setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
     gate.hidden = false;
     var shut = 'cubic-bezier(.7,0,.3,1)', open = 'cubic-bezier(.2,.75,.2,1)';

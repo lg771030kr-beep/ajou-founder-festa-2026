@@ -283,5 +283,18 @@ window.FESTA_TAGLINES = {
       "es": "Una plataforma con IA que informa a los trabajadores extranjeros y protege sus derechos laborales",
       "pt": "Uma plataforma com IA que informa trabalhadores estrangeiros e protege seus direitos trabalhistas",
       "pl": "Platforma AI, która informuje pracowników z zagranicy i chroni ich prawa pracownicze"
+  },
+  "igeono": {
+      "en": "A planner app that puts your schedule, to-dos and routines on one page",
+      "zh-Hans": "把日程、待办和日常习惯汇总在一页的日程管理应用",
+      "zh-Hant": "把行程、待辦和日常習慣彙整在一頁的行程管理應用",
+      "ja": "予定・やること・ルーティンを一枚にまとめるスケジュール管理アプリ",
+      "vi": "Ứng dụng quản lý lịch gom lịch hẹn, việc cần làm và thói quen vào một trang",
+      "id": "Aplikasi jadwal yang merangkum agenda, tugas, dan rutinitas dalam satu halaman",
+      "fr": "Une appli d'agenda qui réunit rendez-vous, tâches et routines sur une seule page",
+      "de": "Eine Planer-App, die Termine, Aufgaben und Routinen auf einer Seite zeigt",
+      "es": "Una app de agenda que reúne citas, tareas y rutinas en una sola página",
+      "pt": "Um app de agenda que reúne compromissos, tarefas e rotinas em uma só página",
+      "ru": "Приложение-планировщик: дела, задачи и привычки на одной странице"
   }
 };
