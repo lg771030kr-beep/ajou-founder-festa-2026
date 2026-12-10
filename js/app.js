@@ -177,7 +177,24 @@
     refreshOverlays();
     posterItems = buildPosterItems();
     singleImages = buildSingleImages();
+    fitLobby();
   }
+
+  // On a short screen a long language can push the poster wall below the edge.
+  // First tighten the spacing; if it still doesn't fit, drop the long lead paragraph
+  // (the guest note and the buttons always stay).
+  function fitLobby() {
+    var el = $('#screen-lobby');
+    if (!el || el.hidden) return;
+    var over = function () { return el.scrollHeight > el.clientHeight + 1; };
+    el.classList.remove('is-snug', 'is-tight');
+    if (!over()) return;
+    el.classList.add('is-snug');
+    if (!over()) return;
+    el.classList.replace('is-snug', 'is-tight');
+  }
+  window.addEventListener('resize', fitLobby);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLobby);
 
   // Language sheet: big tiles, alphabetical by English name, made for fingers.
   $('#lang-grid').innerHTML = I18N.languages.map(function (l) {
@@ -398,6 +415,8 @@
         sizeHall();
         goToBooth(o.booth || 0, { instant: true, keepHash: true });
         updateArrows();
+      } else if (name === 'lobby') {
+        fitLobby();
       }
       var head = screens[name].querySelector('[data-focus]');
       if (head && from) head.focus({ preventScroll: true });
@@ -819,13 +838,18 @@
       var svg = t.link.qr
         ? '<img src="' + esc(t.link.qr) + '" alt="' + esc(t.name) + ' QR" width="1000" height="1000">'
         : qrSvg(mvpUrl, t.name);
+      var openLabel = tr(kind === 'instagram' ? 'openInsta' : 'open');
       box.classList.remove('is-empty');
-      box.innerHTML = svg || '<div class="qr-empty">' + ICON_QR + '<span>' + esc(tr('qrFail')) + '</span></div>';
+      // the QR itself is a link too: visitors on a phone can't scan their own screen
+      box.innerHTML = svg
+        ? '<a class="qr-link" href="' + esc(mvpUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(openLabel + ' · ' + displayName(t)) + '">' + svg +
+          '<span class="qr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></a>'
+        : '<div class="qr-empty">' + ICON_QR + '<span>' + esc(tr('qrFail')) + '</span></div>';
       help.textContent = tr(kind === 'instagram' ? 'instaHelp' : 'mvpHelp') + (t.link.note ? ' ' + tr(t.link.note) : '');
       url.textContent = prettyUrl(mvpUrl);
       url.hidden = false;
       open.href = mvpUrl;
-      open.textContent = tr(kind === 'instagram' ? 'openInsta' : 'open');
+      open.textContent = openLabel;
       actions.hidden = false;
     } else {
       mvpUrl = '';
