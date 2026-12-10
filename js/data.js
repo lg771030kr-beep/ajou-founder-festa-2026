@@ -9,6 +9,9 @@
           kind  : 'mvp'(기본) 또는 'instagram'
           note  : 안내 문구에 덧붙일 말 (선택). js/i18n.js 의 문구 이름을 적어요. 예: 'pcNote'
           qr    : 부스에 붙인 QR 이미지 (선택, assets/qr/). 없으면 url로 QR을 만들어 보여줘요.
+  links : 링크가 여러 개일 때 link 대신 씁니다. QR 창 위에 탭으로 나와요.
+          [{ label: 'landingV2', url: 'https://…' }, { label: 'examplePage', url: 'https://…' }]
+          label 은 js/i18n.js 의 문구 이름이에요 (탭에 그 언어로 나와요).
   QR 이미지와 주소 출처: booth-qr/qr_manifest.json (2026 아주 창업인 페스타 부스 MVP QR)
   card  : 엽서 비율. 기본 100×148mm, 일부 팀은 100×150mm
 */
@@ -59,7 +62,11 @@ window.FESTA = {
       no: '06', slug: 'exstack', name: '경험스택', sub: '', owner: '이건호', sky: 'day',
       tagline: '취업을 위한 파일첨부 AI대화로 끝내는 경험정리',
       posterAlt: '경험스택 포스터: 취준생의 네 컷 사진과 흩어진 경험, 이제 하나씩 쌓아 저장해요',
-      link: { url: 'https://app.exstack.kocolabs.kr/', qr: 'assets/qr/exstack.png' }
+      // 버전 2: 랜딩페이지와 예시 페이지를 탭으로 보여 줘요 (부스 QR은 버전 1 앱 주소라 쓰지 않아요)
+      links: [
+        { label: 'landingV2', url: 'https://experiencestack.kocolabs.kr/landing/' },
+        { label: 'examplePage', url: 'https://experiencestack.kocolabs.kr/example/' }
+      ]
     },
     {
       no: '07', slug: 'lumi', name: 'Lumi', sub: '루미', owner: '이상준', sky: 'night',

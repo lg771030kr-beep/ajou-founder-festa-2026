@@ -18,7 +18,9 @@
   function posterLg(t) { return 'assets/posters/' + t.slug + '.jpg'; }
   function cardImg(t, side, small) { return 'assets/cards/' + t.slug + '-' + side + (small ? '-sm' : '') + '.jpg'; }
   function cardRatio(t) { return t.card ? t.card[0] + ' / ' + t.card[1] : '100 / 148'; }
-  function linkKind(t) { return t.link && t.link.url ? (t.link.kind || 'mvp') : null; }
+  // a team's links: `link` (one) or `links` (several, shown as tabs in the QR pop-up)
+  function linksOf(t) { return t.links && t.links.length ? t.links : (t.link && t.link.url ? [t.link] : []); }
+  function linkKind(t) { var l = linksOf(t)[0]; return l ? (l.kind || 'mvp') : null; }
   function prettyUrl(u) { return u.replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/$/, ''); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -827,39 +829,79 @@
       return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" role="img" aria-label="' + esc(label) + ' QR" shape-rendering="crispEdges"><path d="' + d + '" fill="#1A1009"></path></svg>';
     } catch (err) { return null; }
   }
-  function openMvp(i) {
-    var t = T[i], kind = linkKind(t);
+  // one link of a team: QR (tappable), help text, address and buttons
+  function showLink(t, l) {
+    var kind = l.kind || 'mvp';
     var box = $('#mvp-qr'), help = $('#mvp-help'), url = $('#mvp-url'), actions = $('#mvp-actions'), open = $('#mvp-open');
     $('#mvp-kicker').textContent = 'BOOTH ' + t.no + ' · ' + (kind === 'instagram' ? 'INSTAGRAM' : 'MVP');
-    $('#mvp-title').textContent = displayName(t);
+    mvpUrl = l.url;
+    var label = displayName(t) + (l.label ? ' · ' + tr(l.label) : '');
+    var svg = l.qr
+      ? '<img src="' + esc(l.qr) + '" alt="' + esc(label) + ' QR" width="1000" height="1000">'
+      : qrSvg(mvpUrl, label);
+    var openLabel = tr(kind === 'instagram' ? 'openInsta' : 'open');
+    box.classList.remove('is-empty');
+    // the QR itself is a link too: visitors on a phone can't scan their own screen
+    box.innerHTML = svg
+      ? '<a class="qr-link" href="' + esc(mvpUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(openLabel + ' · ' + label) + '">' + svg +
+        '<span class="qr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></a>'
+      : '<div class="qr-empty">' + ICON_QR + '<span>' + esc(tr('qrFail')) + '</span></div>';
+    help.textContent = tr(kind === 'instagram' ? 'instaHelp' : 'mvpHelp') + (l.note ? ' ' + tr(l.note) : '');
+    help.setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
+    // let a long address break after a slash, not in the middle of a word
+    url.innerHTML = esc(prettyUrl(mvpUrl)).replace(/\//g, '/<wbr>');
+    url.hidden = false;
+    open.href = mvpUrl;
+    open.textContent = openLabel;
+    actions.hidden = false;
     $('#mvp-copy').textContent = tr('copy');
-    if (kind) {
-      mvpUrl = t.link.url;
-      var svg = t.link.qr
-        ? '<img src="' + esc(t.link.qr) + '" alt="' + esc(t.name) + ' QR" width="1000" height="1000">'
-        : qrSvg(mvpUrl, t.name);
-      var openLabel = tr(kind === 'instagram' ? 'openInsta' : 'open');
-      box.classList.remove('is-empty');
-      // the QR itself is a link too: visitors on a phone can't scan their own screen
-      box.innerHTML = svg
-        ? '<a class="qr-link" href="' + esc(mvpUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(openLabel + ' · ' + displayName(t)) + '">' + svg +
-          '<span class="qr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"></path></svg></span></a>'
-        : '<div class="qr-empty">' + ICON_QR + '<span>' + esc(tr('qrFail')) + '</span></div>';
-      help.textContent = tr(kind === 'instagram' ? 'instaHelp' : 'mvpHelp') + (t.link.note ? ' ' + tr(t.link.note) : '');
-      url.textContent = prettyUrl(mvpUrl);
-      url.hidden = false;
-      open.href = mvpUrl;
-      open.textContent = openLabel;
-      actions.hidden = false;
+  }
+  // a team with several links gets tabs above the QR (e.g. landing page / example page)
+  var mvpTabs = $('#mvp-tabs'), mvpTeam = null, mvpLinks = [];
+  function pickLink(k, focus) {
+    $$('.mvp-tab', mvpTabs).forEach(function (b, j) {
+      b.setAttribute('aria-selected', j === k ? 'true' : 'false');
+      b.tabIndex = j === k ? 0 : -1;
+      if (j === k && focus) b.focus();
+    });
+    showLink(mvpTeam, mvpLinks[k]);
+  }
+  mvpTabs.addEventListener('click', function (e) {
+    var b = e.target.closest('.mvp-tab');
+    if (b) pickLink(+b.getAttribute('data-k'));
+  });
+  mvpTabs.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var cur = $$('.mvp-tab', mvpTabs).findIndex(function (b) { return b.getAttribute('aria-selected') === 'true'; });
+    var step = (e.key === 'ArrowRight') !== isRtl() ? 1 : -1, n = mvpLinks.length;
+    pickLink((cur + step + n) % n, true);
+    e.preventDefault();
+  });
+  function openMvp(i) {
+    var t = T[i];
+    mvpTeam = t;
+    mvpLinks = linksOf(t);
+    $('#mvp-title').textContent = displayName(t);
+    mvpTabs.hidden = mvpLinks.length < 2;
+    mvpTabs.setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
+    mvpTabs.setAttribute('aria-label', displayName(t));
+    mvpTabs.innerHTML = mvpLinks.length < 2 ? '' : mvpLinks.map(function (l, k) {
+      return '<button type="button" role="tab" class="mvp-tab" data-k="' + k + '" aria-controls="mvp-qr" aria-selected="' + (k === 0) + '" tabindex="' + (k === 0 ? 0 : -1) + '">' +
+        esc(l.label ? tr(l.label) : prettyUrl(l.url)) + '</button>';
+    }).join('');
+    if (mvpLinks.length) {
+      showLink(t, mvpLinks[0]);
     } else {
+      var box = $('#mvp-qr'), help = $('#mvp-help');
       mvpUrl = '';
+      $('#mvp-kicker').textContent = 'BOOTH ' + t.no + ' · MVP';
       box.classList.add('is-empty');
       box.innerHTML = '<div class="qr-empty">' + ICON_MONITOR + '<span>' + esc(tr('noLinkBadge')) + '</span></div>';
       help.textContent = tr('noLink');
-      url.hidden = true;
-      actions.hidden = true;
+      help.setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
+      $('#mvp-url').hidden = true;
+      $('#mvp-actions').hidden = true;
     }
-    help.setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
     mvp.showModal();
   }
   $('#mvp-copy').addEventListener('click', function () {
