@@ -32,10 +32,7 @@ window.FESTA = {
       no: '01', slug: 'littledetour', name: '리틀디투어', sub: '', owner: '김민정', sky: 'day',
       tagline: '예상치 못한 즐거움을 전하는 디자인 & 잡화 스튜디오',
       posterAlt: 'Little Detour 포스터: 로고와 폰케이스 제품 사진',
-      links: [
-        { label: 'siteTab', kind: 'site', url: 'https://littledetour.imweb.me/' },
-        { label: 'instaTab', kind: 'instagram', url: 'https://www.instagram.com/littledetour.co' }
-      ]
+      link: { url: 'https://littledetour.imweb.me/', kind: 'site' }
     },
     {
       no: '02', slug: 'projectreader', name: 'PROJECT READER', sub: '프로젝트 리더', owner: '김태헌', sky: 'night',
