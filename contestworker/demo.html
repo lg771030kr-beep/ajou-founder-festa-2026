@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공모전 워커 예시 버전</title>
+<meta name="claude:search" content="공모전 워커의 화면을 순서대로 넘겨 보는 예시 버전입니다. 대시보드부터 심사위원 검토까지 일곱 화면을 이전, 다음 버튼이나 방향키로 넘기며, 화면마다 워커가 하는 일과 내가 하는 일을 나눠 보여 줍니다. 흰 바탕에 파란색 하나를 쓴 제품 소개 슬라이드, 데모, 화면 투어입니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+body{margin:0;background:#ffffff;font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;color:#172033;word-break:keep-all}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #0064e0;outline-offset:2px}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="t">
+<div style="min-height: 100vh; box-sizing: border-box; background: #ffffff; padding: clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; gap: clamp(20px, 3vw, 40px); max-width: 1480px; margin: 0 auto">
+
+<div style="flex: 1 1 300px; max-width: 460px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-weight: 900; font-size: 20px; letter-spacing: -0.02em">공모전 워커</span><span style="font-size: 15px; font-weight: 700; color: #0064e0">{{stepLabel}}</span></div>
+<h1 style="margin: 20px 0 12px; font-size: clamp(34px, 5vw, 48px); line-height: 1.2; font-weight: 900; letter-spacing: -0.04em">{{title}}</h1>
+<div style="border-top: 1px solid #d1d5db; padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 14px; font-weight: 700; color: #6b7280">워커가 합니다</div>
+<sc-for list="{{ai}}" as="p" hint-placeholder-count="2">
+<div style="font-size: 18px; line-height: 1.5; color: #374151">{{p}}</div>
+</sc-for>
+</div>
+<div style="border-top: 2px solid #0064e0; margin-top: 12px; padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 14px; font-weight: 700; color: #0064e0">내가 합니다</div>
+<sc-for list="{{me}}" as="p" hint-placeholder-count="2">
+<div style="font-size: 20px; line-height: 1.45; font-weight: 700; color: #0064e0">{{p}}</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 0">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="7">
+<button aria-label="{{d.label}}" onClick="{{d.go}}" style="width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><span style="display: block; height: 6px; border-radius: 3px; width: {{d.w}}; background: {{d.bg}}"></span></button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 12px">
+<button onClick="{{prev}}" style="flex: 1; height: 52px; border-radius: 8px; border: 1px solid #9ca3af; background: #ffffff; color: #111827; font-size: 16px; font-weight: 700">이전</button>
+<button onClick="{{next}}" style="flex: 2; height: 52px; border-radius: 8px; border: 0; background: #0064e0; color: #ffffff; font-size: 16px; font-weight: 700">{{nextLabel}}</button>
+</div>
+<span style="font-size: 13px; color: #6b7280">화면 속 파란 버튼이 내가 누르는 곳입니다. 공모전과 수치는 예시입니다.</span>
+</div>
+</div>
+
+<div style="flex: 3 1 520px; min-width: 0; background: #f3f6fb; border-radius: 12px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; font-size: 14px">
+
+<sc-if value="{{showProject}}" hint-placeholder-val="{{false}}">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 12px; color: #64748b; font-weight: 500">공모전 프로젝트 상세</span>
+<span style="font-size: 11px; font-weight: 700; color: #0064e0; background: #e0edff; padding: 4px 10px; border-radius: 6px">추천 A · 마감 D-21</span>
+</div>
+<div style="font-size: 22px; font-weight: 700">생활안전 시민 아이디어 공모전</div>
+<div style="display: flex; gap: 6px; overflow-x: auto; padding: 2px">
+<sc-for list="{{rail}}" as="r" hint-placeholder-count="9">
+<span style="flex-shrink: 0; font-size: 12px; font-weight: 500; padding: 8px 9px; border-radius: 8px; background: {{r.bg}}; color: {{r.fg}}; box-shadow: {{r.ring}}">{{r.t}}</span>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{s0}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<div style="font-size: 28px; font-weight: 900">공모전 worker</div>
+<div style="display: flex; gap: 8px">
+<span style="border: 1px solid #cbd5e1; background: #ffffff; border-radius: 10px; padding: 10px 14px; font-weight: 500">파일 보관함</span>
+<span style="background: #0064e0; color: #ffffff; border-radius: 10px; padding: 10px 14px; font-weight: 700">공모전 새로 찾기</span>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+<sc-for list="{{summary}}" as="c" hint-placeholder-count="4">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px"><div style="font-size: 12px; color: #64748b">{{c.k}}</div><div style="font-size: 28px; font-weight: 900; margin-top: 4px">{{c.v}}</div></div>
+</sc-for>
+</div>
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 12px; color: #0064e0; font-weight: 700">이번 주 추천 공모전</span><span style="font-size: 11px; font-weight: 700; color: #0064e0; background: #e0edff; padding: 4px 10px; border-radius: 6px">추천 A · 마감 D-21</span></div>
+<div style="font-size: 20px; font-weight: 700">생활안전 시민 아이디어 공모전</div>
+<p style="color: #475569; line-height: 1.7">상금 총 500만원 · 추천 이유: 기획서만 제출, 선호 분야와 일치 · 위험: 팀 참가 시 재학 증빙 필요</p>
+<div style="display: flex; gap: 8px"><span style="background: #0064e0; color: #ffffff; border-radius: 10px; padding: 10px 16px; font-weight: 700">진행하기</span><span style="border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 16px">보류</span><span style="border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 16px">다른 후보 보기</span></div>
+</div>
+<div style="font-size: 16px; font-weight: 700; margin-top: 4px">진행 프로젝트</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-weight: 700; font-size: 15px">청년 정책 제안 공모전</div><div style="color: #475569">현재 단계: 제안서 작성 · 마감 D-9</div><span style="width: fit-content; font-size: 11px; font-weight: 700; color: #374151; background: #eef1f6; padding: 4px 8px; border-radius: 6px">사용자 확인 필요</span></div>
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-weight: 700; font-size: 15px">공공데이터 활용 아이디어 공모전</div><div style="color: #475569">현재 단계: 사례 리서치 · 마감 D-30</div><span style="width: fit-content; font-size: 11px; font-weight: 700; color: #004bb0; background: #e0edff; padding: 4px 8px; border-radius: 6px">작업 중</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{false}}">
+<div style="font-size: 28px; font-weight: 900">공모전 새로 찾기</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+<sc-for list="{{sources}}" as="c" hint-placeholder-count="3">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center"><span style="font-weight: 700">{{c.k}}</span><span style="color: #475569; font-size: 13px">후보 {{c.v}}건</span></div>
+</sc-for>
+</div>
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 700">현재 선별 조건</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{conds}}" as="c" hint-placeholder-count="5"><span style="background: #f1f5f9; color: #334155; border-radius: 8px; padding: 6px 10px; font-size: 13px">{{c}}</span></sc-for>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+<sc-for list="{{counts}}" as="c" hint-placeholder-count="4">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px"><div style="font-size: 12px; color: #64748b">{{c.k}}</div><div style="font-size: 26px; font-weight: 900; color: {{c.fg}}">{{c.v}}</div></div>
+</sc-for>
+</div>
+<sc-for list="{{cands}}" as="c" hint-placeholder-count="2">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px; font-weight: 700">{{c.t}}</span><span style="font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: {{c.bg}}; color: {{c.fg}}">{{c.s}}</span></div>
+<p style="color: #475569; line-height: 1.65">{{c.d}}</p>
+<span style="font-size: 12px; color: #64748b">출처: {{c.src}}</span>
+</div>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{false}}">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 18px; font-weight: 700">공고·기관 파악 결과</span><span style="font-size: 11px; font-weight: 700; color: #004bb0; background: #e0edff; padding: 4px 10px; border-radius: 6px">공고문 우선</span></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{notice}}" as="n" hint-placeholder-count="6">
+<div style="display: flex; align-items: baseline; gap: 14px; padding: 10px 0; border-bottom: 1px solid #f1f5f9"><span style="width: 96px; flex-shrink: 0; font-weight: 700; color: #334155">{{n.k}}</span><span style="flex: 1; min-width: 0; line-height: 1.6">{{n.v}}</span><span style="flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: {{n.bg}}; color: {{n.fg}}">{{n.e}}</span></div>
+</sc-for>
+</div>
+<div style="background: #f8fafc; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 700">기관 분석</div>
+<p style="color: #475569; line-height: 1.7">최근 관심사: 주민 참여형 안전 사업 · 역대 수상 기조: 적은 예산으로 바로 시범 운영할 수 있는 제안 · 시사점: 실행 계획과 측정 지표를 구체적으로</p>
+</div>
+<div style="display: flex; gap: 8px; justify-content: flex-end"><span style="border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 16px">변경하기</span><span style="background: #0064e0; color: #ffffff; border-radius: 10px; padding: 10px 16px; font-weight: 700">분석 결과 확정하고 문제 정의로</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{false}}">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 18px; font-weight: 700">문제 정의</span>
+<sc-for list="{{problems}}" as="p" hint-placeholder-count="3">
+<div style="border: 1.5px solid {{p.bd}}; background: {{p.bg}}; border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px">
+<span style="flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; border: 2px solid {{p.dot}}; background: {{p.fill}}; box-sizing: border-box; margin-top: 2px"></span>
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 4px"><div style="font-size: 12px; color: #64748b; font-weight: 500">{{p.n}}</div><div style="font-size: 15px; font-weight: 700; line-height: 1.5">{{p.t}}</div><p style="color: #475569; line-height: 1.6">{{p.d}}</p></div>
+</div>
+</sc-for>
+<div style="display: flex; gap: 8px; justify-content: flex-end"><span style="border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 16px">근거 보강 시작</span><span style="background: #0064e0; color: #ffffff; border-radius: 10px; padding: 10px 16px; font-weight: 700">이 문제로 확정하고 사례 리서치로</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s4}}" hint-placeholder-val="{{false}}">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 18px; font-weight: 700">아이디어 빌드업</span>
+<div style="background: #f0f6ff; border: 1px solid #bfd9ff; border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px"><div style="min-width: 0"><div style="font-weight: 700">우리 동네 안전 지도</div><div style="color: #475569; font-size: 13px">주민이 생활 속 위험을 올리고 개선 과정을 함께 확인하는 서비스</div></div><span style="flex-shrink: 0; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 10px; padding: 8px 12px; font-size: 13px">아이디어 크게 보기</span></div>
+<div style="align-self: flex-end; max-width: 80%; background: #0064e0; color: #ffffff; line-height: 1.6; padding: 10px 14px; border-radius: 14px 14px 4px 14px">실현 가능성 항목이 약해 보여요. 시범 운영 범위를 좁혀 줘요.</div>
+<div style="align-self: flex-start; max-width: 80%; background: #ffffff; border: 1px solid #e2e8f0; line-height: 1.6; padding: 10px 14px; border-radius: 14px 14px 14px 4px">시범 운영을 한 개 동 단위로 줄였습니다. 실행 계획의 1단계 기간과 필요 인력도 그에 맞춰 고쳤고, 변경 기록에 남겼습니다.</div>
+<div style="align-self: flex-end; max-width: 80%; background: #0064e0; color: #ffffff; line-height: 1.6; padding: 10px 14px; border-radius: 14px 14px 4px 14px">성과를 어떻게 잴지도 한 줄로 넣어 줘요.</div>
+<div style="align-self: flex-start; max-width: 80%; background: #ffffff; border: 1px solid #e2e8f0; line-height: 1.6; padding: 10px 14px; border-radius: 14px 14px 14px 4px">성과 측정에 '접수된 위험 가운데 개선이 끝난 비율'을 넣었습니다.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><div style="flex: 1 1 220px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 14px; color: #64748b">피드백을 한 가지씩 적어 주세요</div><span style="border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 16px">피드백 반영하기</span><span style="background: #0064e0; color: #ffffff; border-radius: 10px; padding: 10px 16px; font-weight: 700">아이디어 확정</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s5}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<div style="flex: 2 1 320px; min-width: 0; background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(23,32,51,0.08); padding: 28px 32px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #64748b">PROPOSAL</div>
+<div style="font-size: 20px; font-weight: 900; line-height: 1.4">우리 동네 안전 지도: 주민이 함께 찾고 고치는 생활 위험</div>
+<sc-for list="{{sections}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 3px; border-top: 1px solid #f1f5f9; padding-top: 10px"><div style="font-size: 12px; color: #64748b">{{s.n}} | {{s.h}}</div><div style="font-weight: 700">{{s.t}}</div><p style="font-size: 13px; color: #475569; line-height: 1.65">{{s.d}}</p></div>
+</sc-for>
+</div>
+<div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><div style="font-weight: 700">최신 제안서</div><div style="color: #475569; font-size: 13px; line-height: 1.6">변경 3회 · 제출양식 대목차와 순서 유지</div></div>
+<div style="background: #0064e0; color: #ffffff; font-size: 13px; line-height: 1.6; padding: 10px 14px; border-radius: 14px 14px 4px 14px">추진 계획에 일정표를 넣어 줘요.</div>
+<div style="background: #ffffff; border: 1px solid #e2e8f0; font-size: 13px; line-height: 1.6; padding: 10px 14px; border-radius: 14px 14px 14px 4px">03 추진 계획에 3단계 일정표 자리를 넣었습니다.</div>
+<span style="background: #0064e0; color: #ffffff; border-radius: 10px; padding: 11px 16px; font-weight: 700; text-align: center">제안서 확정</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{s6}}" hint-placeholder-val="{{false}}">
+<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 18px; font-weight: 700">심사위원 검토</span><span style="font-size: 22px; font-weight: 900">77<span style="font-size: 14px; color: #64748b; font-weight: 500"> / 100</span></span></div>
+<sc-for list="{{scores}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 14px"><span style="width: 96px; flex-shrink: 0; font-weight: 700; color: #334155">{{s.k}}</span><div style="flex: 1; height: 10px; background: #f1f5f9; border-radius: 6px"><div style="height: 10px; border-radius: 6px; background: #0064e0; width: {{s.w}}"></div></div><span style="width: 64px; text-align: right; font-variant-numeric: tabular-nums">{{s.v}}</span></div>
+</sc-for>
+<div style="background: #f0f6ff; border: 1px solid #bfd9ff; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 700; color: #004bb0">심사위원이 짚은 약점</div>
+<p style="line-height: 1.7; color: #334155">1. 시범 운영에 드는 예산 근거가 본문에 없습니다.</p>
+<p style="line-height: 1.7; color: #334155">2. 기존 민원 창구와 무엇이 다른지 한 문단으로는 부족합니다.</p>
+<p style="line-height: 1.7; color: #334155">3. 성과 지표의 목표치가 없습니다.</p>
+</div>
+<div style="display: flex; gap: 8px; justify-content: flex-end"><span style="border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 16px">통합 수정 작업실 열기</span><span style="background: #0064e0; color: #ffffff; border-radius: 10px; padding: 10px 16px; font-weight: 700">다시 평가받기</span></div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</template>
+<script>
+var STATE = { i: 0 };
+function setState(p) { for (var k in p) STATE[k] = p[k]; draw(); }
+function vals() {
+var i = STATE.i, self = this;
+var steps = [
+{ t: '대시보드', ai: ['이번 주 추천 공모전을 고릅니다', '확인이 필요한 프로젝트를 위로 올립니다'], me: ['진행할지 보류할지 누릅니다'] },
+{ t: '공모전 찾기', ai: ['세 사이트에서 공고를 모읍니다', '통과, 보류, 제외로 나눕니다'], me: ['조건을 정합니다', '진행할 후보를 고릅니다'] },
+{ t: '공고·기관 파악', ai: ['공고문과 제출양식을 읽습니다', '심사 기준과 배점을 정리합니다'], me: ['빠진 자료를 더합니다', '분석 결과를 확정합니다'] },
+{ t: '문제 정의', ai: ['근거가 있는 문제 후보를 냅니다', '뉴스와 통계로 근거를 보강합니다'], me: ['풀 문제 하나를 고릅니다', '현장에서 들은 이야기를 더합니다'] },
+{ t: '아이디어 빌드업', ai: ['아이디어 문서를 씁니다', '비판받은 부분만 고칩니다'], me: ['비판합니다', '아이디어를 확정합니다'] },
+{ t: '제안서 작성', ai: ['제출양식 목차대로 본문을 씁니다', '요청받은 곳만 고치고 기록합니다'], me: ['비판합니다', '제안서를 확정합니다'] },
+{ t: '심사위원 검토', ai: ['평가표 기준으로 채점합니다', '약점과 수정 방향을 짚습니다'], me: ['어디를 고칠지 정합니다', '최종본을 확정하고 직접 제출합니다'] }
+];
+var n = steps.length, cur = steps[i];
+var railNames = ['0 아카이브', '4 공고·기관', '6 문제 정의', '8 사례', '9 아이디어', '10 빌드업', '11 목차', '12 제안서', '14 이미지', '15 심사'];
+var curRail = { 2: 1, 3: 2, 4: 5, 5: 7, 6: 9 }[i];
+var E = '공고문', okBg = '#e0edff', okFg = '#004bb0';
+return {
+stepLabel: (i + 1) + ' / ' + n, title: cur.t, ai: cur.ai, me: cur.me,
+nextLabel: i === n - 1 ? '처음으로' : '다음 화면',
+prev: function () { setState({ i: (i + n - 1) % n }); },
+next: function () { setState({ i: (i + 1) % n }); },
+dots: steps.map(function (s, k) { return { label: (k + 1) + '번 화면: ' + s.t, w: k === i ? '32px' : '32px', bg: k === i ? '#0064e0' : '#d1d5db', go: function () { setState({ i: k }); } }; }),
+showProject: i >= 2,
+s0: i === 0, s1: i === 1, s2: i === 2, s3: i === 3, s4: i === 4, s5: i === 5, s6: i === 6,
+rail: railNames.map(function (t, k) { var past = k > 0 && k < curRail, now = k === curRail; return { t: t, bg: now ? '#0064e0' : past ? '#e0edff' : '#f1f5f9', fg: now ? '#ffffff' : past ? '#004bb0' : '#475569', ring: 'none' }; }),
+summary: [{ k: '진행 중 프로젝트', v: '2' }, { k: '승인 대기', v: '1' }, { k: '이번 주 추천 후보', v: '6' }, { k: '마감 임박', v: '1' }],
+sources: [{ k: '씽굿', v: 9 }, { k: '씽유', v: 7 }, { k: '링커리어', v: 8 }],
+conds: ['마감까지 최소 7일', '상금·지원금 100만원 이상', '선호 분야: AI, 창업, 공공데이터, 교육', '제외: 영상 제작 필수', '공고문 원문 접근 가능'],
+counts: [{ k: '전체 후보', v: 24, fg: '#172033' }, { k: '통과', v: 6, fg: '#0064e0' }, { k: '보류', v: 5, fg: '#374151' }, { k: '제외', v: 13, fg: '#64748b' }],
+cands: [
+{ t: '생활안전 시민 아이디어 공모전', s: '통과', bg: '#e0edff', fg: '#004bb0', d: '마감 D-21 · 상금 총 500만원 · 제출물: 기획서 1부 · 적합 이유: 선호 분야 일치, 제출 부담 낮음', src: '링커리어 공고 상세, 첨부 공고문 HWPX' },
+{ t: '지역 상권 살리기 아이디어 공모전', s: '보류', bg: '#eef1f6', fg: '#374151', d: '마감 D-12 · 상금 총 300만원 · 보류 이유: 참가 자격의 거주지 요건을 공고문에서 확인하지 못함', src: '씽굿 공고 상세' }
+],
+notice: [
+{ k: '일정', v: '접수 마감 후 서류 심사, 발표 심사 순으로 진행', e: E, bg: okBg, fg: okFg },
+{ k: '참가 자격', v: '개인 또는 4인 이하 팀, 대학생 팀은 재학 증빙 제출', e: E, bg: okBg, fg: okFg },
+{ k: '제출물', v: '아이디어 기획서 1부 (지정 양식, 10쪽 이내)', e: E, bg: okBg, fg: okFg },
+{ k: '심사 기준', v: '창의성 30 · 실현 가능성 30 · 효과성 25 · 완성도 15', e: E, bg: okBg, fg: okFg },
+{ k: '상금', v: '총 500만원, 대상 1팀 포함 6팀 시상', e: '상세 보완', bg: '#f1f5f9', fg: '#475569' },
+{ k: '권리', v: '수상작 저작권 귀속 조항', e: '확인 필요', bg: '#eef1f6', fg: '#374151' }
+],
+problems: [
+{ n: '문제 후보 1 · 데이터 기반 추천', t: '생활 속 위험을 발견해도 어디에 알려야 할지 몰라 방치된다', d: '근거: 통계 1건, 보도 2건 연결', bd: '#0064e0', bg: '#f0f6ff', dot: '#0064e0', fill: '#0064e0' },
+{ n: '문제 후보 2', t: '신고한 뒤 처리 과정을 알 수 없어 다시 신고하지 않게 된다', d: '근거: 보고서 1건, 보도 1건 연결', bd: '#e2e8f0', bg: '#ffffff', dot: '#94a3b8', fill: '#ffffff' },
+{ n: '문제 후보 3', t: '어르신과 어린이가 자주 다니는 길의 위험 정보가 한곳에 모여 있지 않다', d: '근거: 통계 1건 연결 · 정성 조사 필요', bd: '#e2e8f0', bg: '#ffffff', dot: '#94a3b8', fill: '#ffffff' }
+],
+sections: [
+{ n: '01', h: '제안 배경', t: '위험을 봐도 알릴 곳을 모른다', d: '생활 속 위험이 방치되는 과정을 데이터와 사례로 제시합니다.' },
+{ n: '02', h: '제안 내용', t: '사진 한 장으로 올리고 지도에서 함께 본다', d: '주민이 올린 위험이 지도에 쌓이고 처리 상태가 공개됩니다. [서비스 흐름 이미지]' },
+{ n: '03', h: '추진 계획', t: '한 개 동에서 먼저 시작한다', d: '준비, 시범 운영, 평가의 3단계로 진행합니다. [일정표 이미지]' },
+{ n: '04', h: '기대 효과', t: '개선이 끝난 비율로 성과를 잰다', d: '접수된 위험 가운데 개선이 끝난 비율을 지표로 삼습니다.' }
+],
+scores: [{ k: '창의성', v: '24 / 30', w: '80%' }, { k: '실현 가능성', v: '21 / 30', w: '70%' }, { k: '효과성', v: '20 / 25', w: '80%' }, { k: '완성도', v: '12 / 15', w: '80%' }]
+};
+}
+function look(path, sc) {
+  path = path.trim();
+  if (path === 'true') return true; if (path === 'false') return false;
+  var v = sc, ps = path.split('.');
+  for (var i = 0; i < ps.length; i++) { if (v == null) return undefined; v = v[ps[i]]; }
+  return v;
+}
+var HOLE = /\{\{([^}]+)\}\}/g;
+function fill(str, sc) { return str.replace(HOLE, function (m, p) { var v = look(p, sc); return v == null ? '' : v; }); }
+function build(node, sc, out) {
+  if (node.nodeType === 3) { out.appendChild(document.createTextNode(fill(node.nodeValue, sc))); return; }
+  if (node.nodeType !== 1) return;
+  var tag = node.tagName, kids = node.childNodes, i;
+  if (tag === 'SC-IF') {
+    if (look(node.getAttribute('value').replace(/[{}]/g, ''), sc)) for (i = 0; i < kids.length; i++) build(kids[i], sc, out);
+    return;
+  }
+  if (tag === 'SC-FOR') {
+    var list = look(node.getAttribute('list').replace(/[{}]/g, ''), sc) || [], as = node.getAttribute('as');
+    list.forEach(function (item, idx) {
+      var s2 = Object.assign({}, sc); s2[as] = item; s2.$index = idx;
+      for (var j = 0; j < kids.length; j++) build(kids[j], s2, out);
+    });
+    return;
+  }
+  var el = document.createElement(tag.toLowerCase());
+  Array.prototype.forEach.call(node.attributes, function (a) {
+    if (a.name.indexOf('on') === 0) {
+      var fn = look(a.value.replace(/[{}]/g, ''), sc);
+      if (typeof fn === 'function') el.addEventListener(a.name.slice(2), fn);
+    } else el.setAttribute(a.name, fill(a.value, sc));
+  });
+  for (i = 0; i < kids.length; i++) build(kids[i], sc, el);
+  out.appendChild(el);
+}
+function draw() {
+  var app = document.getElementById('app'), v = vals(), frag = document.createDocumentFragment();
+  var kids = document.getElementById('t').content.childNodes;
+  for (var i = 0; i < kids.length; i++) build(kids[i], v, frag);
+  app.textContent = ''; app.appendChild(frag);
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowRight') setState({ i: (STATE.i + 1) % 7 });
+  if (e.key === 'ArrowLeft') setState({ i: (STATE.i + 6) % 7 });
+});
+draw();
+</script>
+</body>
+</html>

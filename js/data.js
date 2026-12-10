@@ -130,6 +130,28 @@ window.FESTA = {
         { label: 'examplePage', url: 'https://ajou-founder-festa-2026.vercel.app/igeono/demo.html' }
       ],
       card: [210, 297]
+    },
+    {
+      no: '16', slug: 'contestworker', name: '공모전 워커', sub: '', owner: '이건호', sky: 'day',
+      tagline: '공모전을 찾고, 읽고, 쓰는 AI : 나는 비판만 하면 제안서 완성',
+      posterAlt: '공모전 워커 포스터: 공모전도 결국 딸깍? 내가 비판만 하면 하나 뚝딱.',
+      // 랜딩페이지와 화면 소개는 이 사이트 안의 contestworker/ 폴더에 있어요
+      links: [
+        { label: 'landingPage', url: 'https://ajou-founder-festa-2026.vercel.app/contestworker/', kind: 'site' },
+        { label: 'examplePage', url: 'https://ajou-founder-festa-2026.vercel.app/contestworker/demo.html' }
+      ],
+      card: [16, 9]
+    },
+    {
+      no: '17', slug: 'snsworker', name: 'SNS 워커', sub: '', owner: 'SNS Studio', sky: 'night',
+      tagline: '발견한 기사를 나만의 콘텐츠로 바꾸는 콘텐츠 작업실',
+      posterAlt: 'SNS 워커 포스터: 뭐 찾으려 보다가 인스타에 빠져나오지 못해? 유익한 콘텐츠만 있는 SNS.',
+      // 랜딩페이지와 화면 소개는 이 사이트 안의 snsworker/ 폴더에 있어요
+      links: [
+        { label: 'landingPage', url: 'https://ajou-founder-festa-2026.vercel.app/snsworker/', kind: 'site' },
+        { label: 'examplePage', url: 'https://ajou-founder-festa-2026.vercel.app/snsworker/demo.html' }
+      ],
+      card: [210, 297]
     }
   ]
 };

@@ -382,7 +382,7 @@
     gateBusy = true;
     $('#gate-pill').textContent = kind === 'enter' ? 'ONLINE EXHIBITION' : 'AJOU START';
     $('#gate-title').textContent = kind === 'enter' ? tr('hallTitle') : tr('lobby');
-    $('#gate-sub').textContent = kind === 'enter' ? '15 BOOTHS · 2026 AJOU FOUNDER FESTA' : '2026 AJOU FOUNDER FESTA';
+    $('#gate-sub').textContent = kind === 'enter' ? N + ' BOOTHS · 2026 AJOU FOUNDER FESTA' : '2026 AJOU FOUNDER FESTA';
     $('#gate-title').setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
     gate.hidden = false;
     var shut = 'cubic-bezier(.7,0,.3,1)', open = 'cubic-bezier(.2,.75,.2,1)';

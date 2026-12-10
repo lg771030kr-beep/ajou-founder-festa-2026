@@ -296,5 +296,31 @@ window.FESTA_TAGLINES = {
       "es": "Una app de agenda que reúne citas, tareas y rutinas en una sola página",
       "pt": "Um app de agenda que reúne compromissos, tarefas e rotinas em uma só página",
       "ru": "Приложение-планировщик: дела, задачи и привычки на одной странице"
+  },
+  "contestworker": {
+      "en": "An AI that finds, reads and writes contest entries: you only critique, and the proposal gets done",
+      "zh-Hans": "帮你找比赛、读公告、写方案的AI：你只需提出批评，方案就完成",
+      "zh-Hant": "幫你找比賽、讀公告、寫提案的AI：你只需提出批評，提案就完成",
+      "ja": "コンテストを探し、読み、書くAI：あなたは批評するだけで提案書が完成",
+      "vi": "AI tìm cuộc thi, đọc thông báo và viết bài dự thi: bạn chỉ cần phê bình là có bản đề xuất",
+      "id": "AI yang mencari lomba, membaca pengumuman, dan menulis proposal: Anda cukup memberi kritik",
+      "fr": "Une IA qui trouve, lit et rédige les concours : vous critiquez, la proposition est prête",
+      "de": "Eine KI, die Wettbewerbe findet, liest und schreibt: Sie kritisieren nur, der Antrag wird fertig",
+      "es": "Una IA que busca, lee y redacta concursos: tú solo criticas y la propuesta queda lista",
+      "pt": "Uma IA que encontra, lê e escreve concursos: você só critica e a proposta fica pronta",
+      "ru": "ИИ, который находит конкурсы, читает условия и пишет заявку: вы только критикуете"
+  },
+  "snsworker": {
+      "en": "A content studio that turns the articles you find into content of your own",
+      "zh-Hans": "把你发现的文章变成自己内容的内容工作室",
+      "zh-Hant": "把你發現的文章變成自己內容的內容工作室",
+      "ja": "見つけた記事を自分だけのコンテンツに変えるコンテンツ作業室",
+      "vi": "Xưởng nội dung biến những bài báo bạn tìm thấy thành nội dung của riêng bạn",
+      "id": "Studio konten yang mengubah artikel temuan Anda menjadi konten milik Anda sendiri",
+      "fr": "Un atelier de contenu qui transforme les articles que vous trouvez en contenus bien à vous",
+      "de": "Ein Content-Studio, das gefundene Artikel in Ihre eigenen Inhalte verwandelt",
+      "es": "Un taller de contenidos que convierte los artículos que encuentras en contenido propio",
+      "pt": "Um estúdio de conteúdo que transforma os artigos que você encontra em conteúdo próprio",
+      "ru": "Контент-студия, которая превращает найденные статьи в ваш собственный контент"
   }
 };
