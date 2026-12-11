@@ -831,6 +831,9 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(3px); -webkit
 }
 .ovl b.c { justify-content: center; text-align: center; }
 .ovl b.one { white-space: nowrap; }
+/* r: text that sits against the right edge of its box (a right-aligned label) */
+.ovl b.r { justify-content: flex-end; text-align: right; }
+.ovl b.r[dir="rtl"] { justify-content: flex-start; }
 .ovl b.h { font-weight: 900; line-height: 1.08; text-wrap-style: balance; }
 .ovl b.v { writing-mode: vertical-rl; padding: 0.14em 0; }
 html.show-original .ovl { display: none; }

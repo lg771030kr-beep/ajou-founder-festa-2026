@@ -538,7 +538,7 @@
     return g.b.map(function (b, n) {
       var text = words[n];
       if (!text) return '';
-      var flags = b[8] || '', vert = flags.indexOf('v') >= 0;   // h = heavy display type, v = vertical (e.g. a tall name plate)
+      var flags = b[8] || '', vert = flags.indexOf('v') >= 0;   // h = heavy display type, v = vertical (e.g. a tall name plate), r = set against the right edge
       var latin = /^[\x20-\x7e]+$/.test(text);            // e.g. a brand name kept in Latin letters
       var heavy = flags.indexOf('h') >= 0, em = (latin ? 0.56 : base) * (heavy ? 1.12 : 1);   // heavy glyphs run wider
       var w = b[2] * 100, h = b[3] * g.a * 100;            // box size in cqw (percent of image width)
@@ -552,7 +552,8 @@
       var one = bh < b[4] * 1.9;                           // the original was a single line
       if (one) fit = (bw * 0.95) / (Math.max(1, text.length) * em);
       var fs = Math.max(0.5, Math.min(fit, b[4]));
-      return '<b' + dir + ' class="' + (b[5] ? 'c' : '') + (one ? ' one' : '') + (vert ? ' v' : '') + (heavy ? ' h' : '') +
+      // text kept in Latin letters (a brand name) reads left to right even in an RTL language
+      return '<b' + (latin ? '' : dir) + ' class="' + (b[5] ? 'c' : '') + (one ? ' one' : '') + (vert ? ' v' : '') + (heavy ? ' h' : '') + (flags.indexOf('r') >= 0 ? ' r' : '') +
         '" style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + w + '%;height:' + (b[3] * 100) +
         '%;font-size:' + fs.toFixed(2) + 'cqw;background:' + b[6] + ';color:' + b[7] + '">' + esc(text) + '</b>';
     }).join('');
