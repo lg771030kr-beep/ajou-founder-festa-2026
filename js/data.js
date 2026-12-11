@@ -38,11 +38,7 @@ window.FESTA = {
       no: '02', slug: 'projectreader', name: 'PROJECT READER', sub: '프로젝트 리더', owner: '김태헌', sky: 'night',
       tagline: 'AI 증빙서류 검토 서비스 : 지원사업 담당자들의 업무 비효율 해소',
       posterAlt: 'PROJECT READER 포스터: 증빙은 한곳에. 검토는 한눈에.',
-      // 랜딩페이지와 부스 MVP(엽서 QR)를 탭으로 보여 줘요
-      links: [
-        { label: 'landingPage', url: 'https://projectreader.kr/', kind: 'site' },
-        { label: 'mvpTab', url: 'https://project-reader-postcard.forgivingdart5.chatgpt.site', qr: 'assets/qr/projectreader.png' }
-      ]
+      link: { url: 'https://projectreader.kr/', kind: 'site' }
     },
     {
       no: '03', slug: 'seatmate', name: '좌석 메이트', sub: '', owner: '신승훈', sky: 'night',
