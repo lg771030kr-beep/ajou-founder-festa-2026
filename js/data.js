@@ -116,7 +116,7 @@ window.FESTA = {
     {
       no: '15', slug: 'igeono', name: '이거노!!! 캘린더', sub: '', owner: '이건호', sky: 'night',
       tagline: '일정, 할 일, 루틴을 한 장에 모아 보는 일정관리 앱',
-      posterAlt: '이거노!!! 캘린더 포스터: 그래서 오늘, 뭘 하면 되는데? 일정, 할 일, 루틴을 한 장에.',
+      posterAlt: '이거노!!! 캘린더 포스터: 그래서 오늘, 뭘 하면 되는데? 일정, 할 일, 루틴을 한 화면에. 지금 일정과 남은 할 일이 잠금화면에 먼저 보입니다.',
       // 랜딩페이지와 체험판은 이 사이트 안의 igeono/ 폴더에 있어요
       links: [
         { label: 'landingPage', url: 'https://igeonocal.kocolabs.kr/', kind: 'site' },
@@ -125,9 +125,9 @@ window.FESTA = {
       card: [210, 297]
     },
     {
-      no: '16', slug: 'contestworker', name: '딸깍공모전', sub: '', owner: '이건호', sky: 'day',
+      no: '16', slug: 'contestworker', name: '딸깍 공모전', sub: '', owner: '이건호', sky: 'day',
       tagline: '공모전을 찾고, 읽고, 쓰는 AI : 나는 비판만 하면 제안서 완성',
-      posterAlt: '딸깍공모전 포스터(아래에 예전 이름 공모전 워커): 공모전도 결국 딸깍? 내가 비판만 하면 하나 뚝딱.',
+      posterAlt: '딸깍 공모전 포스터: 공모전도 결국 딸깍? 내가 비판만 하면 하나 뚝딱. 충청북도 빅데이터 창업 아이디어 경진대회 본선 진출.',
       // 랜딩페이지는 dkcontest.kocolabs.kr, 화면 소개는 이 사이트 안의 contestworker/ 폴더에 있어요
       links: [
         { label: 'landingPage', url: 'https://dkcontest.kocolabs.kr/', kind: 'site' },
