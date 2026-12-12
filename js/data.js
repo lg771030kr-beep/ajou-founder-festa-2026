@@ -62,11 +62,8 @@ window.FESTA = {
       no: '06', slug: 'exstack', name: '경험스택', sub: '', owner: '이건호', sky: 'day',
       tagline: '취업을 위한 파일첨부 AI대화로 끝내는 경험정리',
       posterAlt: '경험스택 포스터: 취준생의 네 컷 사진과 흩어진 경험, 이제 하나씩 쌓아 저장해요',
-      // 랜딩페이지(exstack.kocolabs.kr)와 예시 페이지를 탭으로 보여 줘요
-      links: [
-        { label: 'landingPage', url: 'https://exstack.kocolabs.kr/', kind: 'site' },
-        { label: 'examplePage', url: 'https://experiencestack.kocolabs.kr/example/' }
-      ]
+      // 랜딩페이지(exstack.kocolabs.kr). 예전 예시 페이지 주소(experiencestack.kocolabs.kr)는 닫혀서 뺐어요
+      link: { url: 'https://exstack.kocolabs.kr/', kind: 'site' }
     },
     {
       no: '07', slug: 'lumi', name: 'Lumi', sub: '루미', owner: '이상준', sky: 'night',
@@ -128,10 +125,10 @@ window.FESTA = {
       card: [210, 297]
     },
     {
-      no: '16', slug: 'contestworker', name: '공모전 워커', sub: '', owner: '이건호', sky: 'day',
+      no: '16', slug: 'contestworker', name: '딸깍공모전', sub: '', owner: '이건호', sky: 'day',
       tagline: '공모전을 찾고, 읽고, 쓰는 AI : 나는 비판만 하면 제안서 완성',
-      posterAlt: '공모전 워커 포스터: 공모전도 결국 딸깍? 내가 비판만 하면 하나 뚝딱.',
-      // 랜딩페이지와 화면 소개는 이 사이트 안의 contestworker/ 폴더에 있어요
+      posterAlt: '딸깍공모전 포스터(아래에 예전 이름 공모전 워커): 공모전도 결국 딸깍? 내가 비판만 하면 하나 뚝딱.',
+      // 랜딩페이지는 dkcontest.kocolabs.kr, 화면 소개는 이 사이트 안의 contestworker/ 폴더에 있어요
       links: [
         { label: 'landingPage', url: 'https://dkcontest.kocolabs.kr/', kind: 'site' },
         { label: 'examplePage', url: 'https://ajou-founder-festa-2026.vercel.app/contestworker/demo.html' }
