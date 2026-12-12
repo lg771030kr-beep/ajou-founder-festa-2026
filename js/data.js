@@ -62,9 +62,9 @@ window.FESTA = {
       no: '06', slug: 'exstack', name: '경험스택', sub: '', owner: '이건호', sky: 'day',
       tagline: '취업을 위한 파일첨부 AI대화로 끝내는 경험정리',
       posterAlt: '경험스택 포스터: 취준생의 네 컷 사진과 흩어진 경험, 이제 하나씩 쌓아 저장해요',
-      // 버전 2: 랜딩페이지와 예시 페이지를 탭으로 보여 줘요 (부스 QR은 버전 1 앱 주소라 쓰지 않아요)
+      // 랜딩페이지(exstack.kocolabs.kr)와 예시 페이지를 탭으로 보여 줘요
       links: [
-        { label: 'landingV2', url: 'https://experiencestack.kocolabs.kr/landing/' },
+        { label: 'landingPage', url: 'https://exstack.kocolabs.kr/', kind: 'site' },
         { label: 'examplePage', url: 'https://experiencestack.kocolabs.kr/example/' }
       ]
     },
@@ -122,7 +122,7 @@ window.FESTA = {
       posterAlt: '이거노!!! 캘린더 포스터: 그래서 오늘, 뭘 하면 되는데? 일정, 할 일, 루틴을 한 장에.',
       // 랜딩페이지와 체험판은 이 사이트 안의 igeono/ 폴더에 있어요
       links: [
-        { label: 'landingPage', url: 'https://ajou-founder-festa-2026.vercel.app/igeono/', kind: 'site' },
+        { label: 'landingPage', url: 'https://igeonocal.kocolabs.kr/', kind: 'site' },
         { label: 'examplePage', url: 'https://ajou-founder-festa-2026.vercel.app/igeono/demo.html' }
       ],
       card: [210, 297]
@@ -133,7 +133,7 @@ window.FESTA = {
       posterAlt: '공모전 워커 포스터: 공모전도 결국 딸깍? 내가 비판만 하면 하나 뚝딱.',
       // 랜딩페이지와 화면 소개는 이 사이트 안의 contestworker/ 폴더에 있어요
       links: [
-        { label: 'landingPage', url: 'https://ajou-founder-festa-2026.vercel.app/contestworker/', kind: 'site' },
+        { label: 'landingPage', url: 'https://dkcontest.kocolabs.kr/', kind: 'site' },
         { label: 'examplePage', url: 'https://ajou-founder-festa-2026.vercel.app/contestworker/demo.html' }
       ],
       card: [16, 9]
