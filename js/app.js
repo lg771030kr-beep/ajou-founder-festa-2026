@@ -20,6 +20,7 @@
   function cardRatio(t) { return t.card ? t.card[0] + ' / ' + t.card[1] : '100 / 148'; }
   // Landscape pamphlets (wider than tall) sit one above the other on the desk instead of side by side.
   function cardWide(t) { return !!(t.card && t.card[0] > t.card[1]); }
+  function hasCards(t) { return t.cards !== false; }
   // a team's links: `link` (one) or `links` (several, shown as tabs in the QR pop-up)
   function linksOf(t) { return t.links && t.links.length ? t.links : (t.link && t.link.url ? [t.link] : []); }
   // product photos stand in for the monitor's link when a team has none (e.g. a physical product)
@@ -108,7 +109,7 @@
         '</button>' +
       '</div>' +
       '<div class="desk">' +
-        '<div class="desk-items">' +
+        '<div class="desk-items' + (hasCards(team) ? '' : ' desk-items--solo') + '">' +
           '<button class="monitor" type="button" data-act="mvp" data-i="' + i + '"' + tab + '>' +
             '<span class="monitor-screen">' + (photosOf(team).length
               ? '<img class="is-photo" src="' + photoImg(photosOf(team)[0], true) + '" alt="" loading="lazy" decoding="async">'
@@ -117,12 +118,13 @@
               '<span class="tap-dot"></span></span>' +
             '<span class="monitor-neck"></span><span class="monitor-base"></span>' +
           '</button>' +
+          (hasCards(team) ?
           '<button class="cards' + (cardWide(team) ? ' cards-wide' : '') + '" type="button" data-act="card" data-i="' + i + '"' + tab + '>' +
             '<span class="cards-tag"></span>' +
             '<img class="card card-back" src="' + cardImg(team, 'back', true) + '" alt="" loading="lazy" decoding="async">' +
             '<img class="card card-front" src="' + cardImg(team, 'front', true) + '" alt="" loading="lazy" decoding="async">' +
             '<span class="card-stand"></span>' +
-          '</button>' +
+          '</button>' : '') +
         '</div>' +
         '<div class="desk-top"></div>' +
         '<div class="desk-skirt" aria-hidden="true"></div>' +
@@ -162,10 +164,13 @@
       tag.setAttribute('dir', dir);
       b.querySelector('.sl-main').textContent = kind ? tr(kindOf(kind).screen) : photos ? tr('screenPhotos') : 'MVP';
       b.querySelector('.sl-sub').textContent = kind || photos ? tr('screenTap') : tr('screenSoon');
-      b.querySelector('.cards-tag').textContent = tr('postcard');
+      var cards = b.querySelector('.cards');
+      if (cards) {
+        cards.querySelector('.cards-tag').textContent = tr('postcard');
+        cards.setAttribute('aria-label', tr('cardsAria', { name: team.name }));
+      }
       b.querySelector('.poster-btn').setAttribute('aria-label', tr('posterAria', { name: team.name }));
       b.querySelector('.monitor').setAttribute('aria-label', tr(photos ? 'photosAria' : 'monitorAria', { name: team.name }));
-      b.querySelector('.cards').setAttribute('aria-label', tr('cardsAria', { name: team.name }));
     });
     $$('.wall-set:not([aria-hidden]) .wall-item').forEach(function (a) {
       var team = T[+a.getAttribute('data-i')];

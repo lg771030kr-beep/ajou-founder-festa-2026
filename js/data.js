@@ -14,6 +14,7 @@
           label 은 js/i18n.js 의 문구 이름이에요 (탭에 그 언어로 나와요).
   QR 이미지와 주소 출처: booth-qr/qr_manifest.json (2026 아주 창업인 페스타 부스 MVP QR)
   card  : 엽서 비율. 기본 100×148mm, 일부 팀은 100×150mm
+  cards : 엽서가 없으면 false (책상에 모니터만 놓여요)
   photos: 링크가 없는 팀의 제품 사진 (선택). 모니터를 누르면 사진을 크게 보여 줘요.
           [{ src: 'ildan-box', alt: '…' }] → assets/photos/ildan-box.jpg 와 -sm.jpg
 */
@@ -164,6 +165,14 @@ window.FESTA = {
       ],
       // 팜플렛이 가로형(16:9)이라 엽서 비율을 가로로 적었어요
       card: [160, 90]
+    },
+    {
+      no: '19', slug: 'suppy', name: 'Suppy', sub: '', owner: '이상준', sky: 'day',
+      tagline: '먹는 영양제의 겹침·과다·약과의 충돌을 계산해 주는 서비스',
+      posterAlt: 'Suppy 포스터: 그 영양제들, 같이 먹어도 돼요? 먹는 영양제를 탁자에 올리면 겹침·과다·약과의 충돌을 계산해 드려요.',
+      link: { url: 'https://suppy-five.vercel.app/' },
+      // 엽서가 없어서 책상에는 모니터만 놓여요
+      cards: false
     }
   ]
 };
