@@ -606,6 +606,7 @@ h1, h2 { text-wrap: balance; }
   object-position: 50% 12%;
   opacity: 0.5;
 }
+.monitor-screen img.is-photo { object-position: 50% 50%; opacity: 0.6; }
 .monitor-screen::after {
   content: "";
   position: absolute;

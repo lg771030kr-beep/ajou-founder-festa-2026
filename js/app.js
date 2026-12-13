@@ -22,6 +22,9 @@
   function cardWide(t) { return !!(t.card && t.card[0] > t.card[1]); }
   // a team's links: `link` (one) or `links` (several, shown as tabs in the QR pop-up)
   function linksOf(t) { return t.links && t.links.length ? t.links : (t.link && t.link.url ? [t.link] : []); }
+  // product photos stand in for the monitor's link when a team has none (e.g. a physical product)
+  function photosOf(t) { return !linksOf(t).length && t.photos && t.photos.length ? t.photos : []; }
+  function photoImg(p, small) { return 'assets/photos/' + p.src + (small ? '-sm' : '') + '.jpg'; }
   function linkKind(t) { var l = linksOf(t)[0]; return l ? (l.kind || 'mvp') : null; }
   // what each kind of link is called: kicker, booth screen, help text, open button (i18n keys)
   var KINDS = {
@@ -107,7 +110,9 @@
       '<div class="desk">' +
         '<div class="desk-items">' +
           '<button class="monitor" type="button" data-act="mvp" data-i="' + i + '"' + tab + '>' +
-            '<span class="monitor-screen"><img src="' + posterSm(team) + '" alt="" loading="lazy" decoding="async">' +
+            '<span class="monitor-screen">' + (photosOf(team).length
+              ? '<img class="is-photo" src="' + photoImg(photosOf(team)[0], true) + '" alt="" loading="lazy" decoding="async">'
+              : '<img src="' + posterSm(team) + '" alt="" loading="lazy" decoding="async">') +
               '<span class="screen-label">' + ICON_QR + '<span class="sl-main"></span><small class="sl-sub"></small></span>' +
               '<span class="tap-dot"></span></span>' +
             '<span class="monitor-neck"></span><span class="monitor-base"></span>' +
@@ -151,15 +156,15 @@
     var dir = isRtl() ? 'rtl' : 'ltr';
     $$('.booth', track).forEach(function (b) {
       var team = T[+b.getAttribute('data-i')];
-      var kind = linkKind(team);
+      var kind = linkKind(team), photos = photosOf(team).length > 0;
       var tag = b.querySelector('.banner-tag');
       tag.textContent = tagline(team);
       tag.setAttribute('dir', dir);
-      b.querySelector('.sl-main').textContent = kind ? tr(kindOf(kind).screen) : 'MVP';
-      b.querySelector('.sl-sub').textContent = kind ? tr('screenTap') : tr('screenSoon');
+      b.querySelector('.sl-main').textContent = kind ? tr(kindOf(kind).screen) : photos ? tr('screenPhotos') : 'MVP';
+      b.querySelector('.sl-sub').textContent = kind || photos ? tr('screenTap') : tr('screenSoon');
       b.querySelector('.cards-tag').textContent = tr('postcard');
       b.querySelector('.poster-btn').setAttribute('aria-label', tr('posterAria', { name: team.name }));
-      b.querySelector('.monitor').setAttribute('aria-label', tr('monitorAria', { name: team.name }));
+      b.querySelector('.monitor').setAttribute('aria-label', tr(photos ? 'photosAria' : 'monitorAria', { name: team.name }));
       b.querySelector('.cards').setAttribute('aria-label', tr('cardsAria', { name: team.name }));
     });
     $$('.wall-set:not([aria-hidden]) .wall-item').forEach(function (a) {
@@ -887,8 +892,15 @@
     pickLink((cur + step + n) % n, true);
     e.preventDefault();
   });
+  function openPhotos(t) {
+    var ps = photosOf(t), n = ps.length;
+    openViewer(ps.map(function (p, k) {
+      return { sm: photoImg(p, true), lg: photoImg(p), kicker: 'BOOTH ' + t.no + ' · ' + tr('screenPhotos') + (n > 1 ? ' ' + (k + 1) + '/' + n : ''), title: displayName(t), alt: p.alt || t.name };
+    }), 0);
+  }
   function openMvp(i) {
     var t = T[i];
+    if (photosOf(t).length) { openPhotos(t); return; }
     mvpTeam = t;
     mvpLinks = linksOf(t);
     $('#mvp-title').textContent = displayName(t);

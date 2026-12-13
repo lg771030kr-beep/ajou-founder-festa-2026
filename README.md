@@ -22,14 +22,15 @@ AJOU START가 준비한 2026 아주 창업인 페스타의 온라인 전시입�
 
 ## MVP QR
 
-부스에 붙인 MVP QR 이미지는 `assets/qr/`에 있고, 주소와 함께 `booth-qr/qr_manifest.json`에서 가져왔어요. 모니터를 누르면 이 이미지가 그대로 떠요(02·03·04·05·07·08·09·10·11·14번, 15번은 주소로 만든 QR).
+부스에 붙인 MVP QR 이미지는 `assets/qr/`에 있고, 주소와 함께 `booth-qr/qr_manifest.json`에서 가져왔어요. 모니터를 누르면 이 이미지가 그대로 떠요(02·03·04·05·07·08·09·10·14번, 11·15번은 주소로 만든 QR).
 경험스택(06)은 **랜딩페이지**(exstack.kocolabs.kr)를 보여 줘요. 예전 예시 페이지 주소는 닫혀서 뺐어요.
 PROJECT READER(02)는 **랜딩페이지**(projectreader.kr)를 보여 줘요.
 이거노!!! 캘린더(15)는 **랜딩페이지**(igeonocal.kocolabs.kr)와 이 사이트 안의 체험판(`igeono/demo.html`)을 탭으로 보여 줘요. 엽서 자리에는 A4 팜플렛 두 쪽이 들어가요(`card: [210, 297]`).
 딸깍 공모전(16, 예전 이름 공모전 워커)은 **랜딩페이지**(dkcontest.kocolabs.kr)와 이 사이트 안의 화면 소개(`contestworker/demo.html`)를 탭으로 보여 줘요. 포스터와 팜플렛은 바뀐 이름으로 다시 만든 디자인이에요. 번역 글자에서는 이름을 `Ddalkkak Contest`로 적어요. 엽서 자리에는 가로 팜플렛 두 쪽이 들어가요(`card: [16, 9]`).
 SNS 워커(17)는 `snsworker/` 폴더에 랜딩페이지(`index.html`)와 화면 소개(`demo.html`)를 두고 탭으로 보여 줘요. 엽서 자리에는 A4 팜플렛 두 쪽이 들어가요.
 클럽하우스(18)는 `clubhouse/` 폴더에 랜딩페이지(`index.html`)와 예시 버전(`demo.html`)을 두고 탭으로 보여 줘요. 엽서 자리에는 가로 팜플렛 두 쪽이 들어가요(`card: [160, 90]`). 가로 엽서는 책상 위에서 위아래로 조금 어긋나게 겹쳐 놓여요.
-리틀디투어(01)는 **웹사이트**(littledetour.imweb.me)를 보여 줘요. 구해방(사이트)은 엽서에 인쇄된 QR 주소를 쓰고, 일단은 아직 링크가 없어요.
+리틀디투어(01)는 **웹사이트**(littledetour.imweb.me)를 보여 줘요. 구해방(사이트)은 엽서에 인쇄된 QR 주소를 쓰고, 샵코(11)는 새 MVP 주소(Netlify)로 만든 QR을 보여 줘요.
+일단(12)은 링크 대신 **제품 사진**(상자, 스틱)을 보여 줘요. 모니터를 누르면 사진 보기 화면이 열려요. 받은 사진이 작아서 맥에 들어 있는 MetalFX로 2~3배 키웠어요.
 
 ## MVP 링크 추가하기
 
@@ -39,7 +40,7 @@ SNS 워커(17)는 `snsworker/` 폴더에 랜딩페이지(`index.html`)와 화면
 link: { url: 'https://example.com', qr: 'assets/qr/팀.png' }   // qr은 선택, 없으면 주소로 QR을 만들어요
 ```
 
-인스타그램은 `kind: 'instagram'`, 브랜드 웹사이트·쇼핑몰은 `kind: 'site'`를 함께 적어요(안내 문구와 버튼이 "인스타그램 열기", "웹사이트 열기"로 바뀌어요). 링크가 없으면 `link: null`로 두면 "링크 준비 중" 화면이 떠요.
+인스타그램은 `kind: 'instagram'`, 브랜드 웹사이트·쇼핑몰은 `kind: 'site'`를 함께 적어요(안내 문구와 버튼이 "인스타그램 열기", "웹사이트 열기"로 바뀌어요). 링크가 없으면 `link: null`로 두면 "링크 준비 중" 화면이 떠요. 링크 없이 제품 사진을 보여 주려면 `photos: [{ src: 'ildan-box', alt: '…' }]`처럼 적고 `assets/photos/ildan-box.jpg`, `ildan-box-sm.jpg`를 넣어요.
 
 링크가 여러 개면 `link` 대신 `links`를 써요. QR 창 위에 탭이 생기고, 탭마다 QR·주소·버튼이 바뀌어요.
 
@@ -63,6 +64,7 @@ js/taglines.js    팀 소개 한 줄의 언어별 번역
 js/app.js         화면 전환(문 열림), 부스 렌더링, 확대 보기, QR, 엽서 뒤집기
 assets/posters/   A1 포스터 (원본 크기 / -sm 부스용 / -xs 로비용)
 assets/cards/     엽서 앞·뒷면 (원본 크기 / -sm 썸네일)
+assets/photos/    링크 대신 보여 주는 제품 사진 (원본 크기 / -sm)
 assets/img/       배너 하늘, 페스타 포스터
 igeono/           15번 이거노!!! 캘린더 랜딩페이지·체험판
 contestworker/    16번 딸깍 공모전 화면 소개(예전 랜딩페이지 포함)

@@ -14,6 +14,8 @@
           label 은 js/i18n.js 의 문구 이름이에요 (탭에 그 언어로 나와요).
   QR 이미지와 주소 출처: booth-qr/qr_manifest.json (2026 아주 창업인 페스타 부스 MVP QR)
   card  : 엽서 비율. 기본 100×148mm, 일부 팀은 100×150mm
+  photos: 링크가 없는 팀의 제품 사진 (선택). 모니터를 누르면 사진을 크게 보여 줘요.
+          [{ src: 'ildan-box', alt: '…' }] → assets/photos/ildan-box.jpg 와 -sm.jpg
 */
 window.FESTA = {
   event: {
@@ -99,7 +101,12 @@ window.FESTA = {
       no: '12', slug: 'ildan', name: '일단', sub: 'ILDAN', owner: '장민서', sky: 'day',
       tagline: '얼음골 사과로 만든 스포츠 에너지젤',
       posterAlt: '1LDAN 포스터: 사과는 넣고, 향료는 빼고. 일단, 뛰어.',
-      link: null
+      link: null,
+      // 링크 대신 모니터를 누르면 제품 사진을 보여 줘요
+      photos: [
+        { src: 'ildan-box', alt: '1LDAN 일단 허슬 에너지젤 상자. 일단 - 뛰어' },
+        { src: 'ildan-stick', alt: '1LDAN 일단 허슬 에너지젤 스틱. Korean Apples 40g (100 kcal)' }
+      ]
     },
     {
       no: '13', slug: 'guhaebang', name: '구해방', sub: '', owner: '진서은', sky: 'day',
