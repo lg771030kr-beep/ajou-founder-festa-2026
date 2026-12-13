@@ -93,7 +93,7 @@ window.FESTA = {
       no: '11', slug: 'shopinkorea', name: '샵코', sub: 'SHOP IN KOREA', owner: '임지호', sky: 'night',
       tagline: '외국인 학생의 쇼핑 장벽 해소 : 본인인증 부담을 줄인 한국 온라인 쇼핑 플랫폼',
       posterAlt: '샵코 포스터: 외국인등록증 없이도, 한국 쇼핑을 내 손으로.',
-      link: { url: 'https://m.site.naver.com/2lvft', qr: 'assets/qr/shopinkorea.png' }
+      link: { url: 'https://delightful-biscochitos-7a5d10.netlify.app/' }
     },
     {
       no: '12', slug: 'ildan', name: '일단', sub: 'ILDAN', owner: '장민서', sky: 'day',
