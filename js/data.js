@@ -46,7 +46,7 @@ window.FESTA = {
       no: '03', slug: 'seatmate', name: '좌석 메이트', sub: '', owner: '신승훈', sky: 'night',
       tagline: '관람객 간 자율적인 좌석 교환을 지원하는 좌석 매칭 플랫폼',
       posterAlt: '좌석 메이트 포스터: 관람객 좌석 교환 플랫폼 소개',
-      link: { url: 'https://qrfy.io/N_5gLewx2y', qr: 'assets/qr/seatmate.png' }
+      link: { url: 'https://seatmate.site.aiapp.help/' }
     },
     {
       no: '04', slug: 'sorieum', name: '소리이음', sub: '', owner: '신영초', sky: 'night',

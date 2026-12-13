@@ -22,7 +22,7 @@ AJOU START가 준비한 2026 아주 창업인 페스타의 온라인 전시입�
 
 ## MVP QR
 
-부스에 붙인 MVP QR 이미지는 `assets/qr/`에 있고, 주소와 함께 `booth-qr/qr_manifest.json`에서 가져왔어요. 모니터를 누르면 이 이미지가 그대로 떠요(02·03·04·05·07·08·09·10·14번, 11·15번은 주소로 만든 QR).
+부스에 붙인 MVP QR 이미지는 `assets/qr/`에 있고, 주소와 함께 `booth-qr/qr_manifest.json`에서 가져왔어요. 모니터를 누르면 이 이미지가 그대로 떠요(04·05·07·08·09·10·14번). 나머지 팀은 주소로 QR을 만들어요. 좌석 메이트(03)는 부스 QR 주소가 더 이상 열리지 않아 새 MVP 주소(seatmate.site.aiapp.help)로 바꿨어요.
 경험스택(06)은 **랜딩페이지**(exstack.kocolabs.kr)를 보여 줘요. 예전 예시 페이지 주소는 닫혀서 뺐어요.
 PROJECT READER(02)는 **랜딩페이지**(projectreader.kr)를 보여 줘요.
 이거노!!! 캘린더(15)는 **랜딩페이지**(igeonocal.kocolabs.kr)와 이 사이트 안의 체험판(`igeono/demo.html`)을 탭으로 보여 줘요. 엽서 자리에는 A4 팜플렛 두 쪽이 들어가요(`card: [210, 297]`).
