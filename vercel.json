@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "destination": "https://homepage.stud-start.workers.dev/festa/$1",
+      "permanent": true
+    }
+  ]
+}
