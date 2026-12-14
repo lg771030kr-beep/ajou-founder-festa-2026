@@ -2,6 +2,7 @@
 
 > **이 전시는 START 홈페이지로 옮겼어요: https://homepage.stud-start.workers.dev/festa/**
 > 예전 주소(https://ajou-founder-festa-2026.vercel.app)로 들어오면 `vercel.json` 설정으로 새 주소로 넘어가요. 부스 주소(`#booth-06` 등)도 그대로 이어져요.
+> GitHub Pages 사본(github.io)은 서버에서 넘길 수 없어서, 각 HTML 맨 위의 짧은 스크립트가 새 주소로 넘겨요.
 > 앞으로 전시장은 이 저장소가 아니라 START 홈페이지 저장소의 `festa/` 폴더에서 고쳐요. 이 저장소의 파일은 옮기기 전 마지막 모습(8c201cf)이에요.
 
 AJOU START가 준비한 2026 아주 창업인 페스타의 온라인 전시입니다. 스크롤 없이 한 화면씩 보는 구성이에요.
